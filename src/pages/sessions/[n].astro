@@ -96,7 +96,9 @@ const fmt = (d?: Date) =>
         </section>
 
         <section class="rounded-md border border-grid bg-card p-4">
-          <h2 class="font-semibold mb-2">The same math, in</h2>
+          <h2 class="font-semibold mb-2">
+            {s.module === 'Synthesis' ? 'Capstone tracks' : 'The same math, in'}
+          </h2>
           <ul class="grid gap-1.5">
             {s.biologies.map((b) => (
               <li>

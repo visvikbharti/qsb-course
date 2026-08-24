@@ -24,6 +24,14 @@ verification_exercise: "A six-point time course fitted with a five-parameter mod
 assignment: "Write the production–degradation equation for one molecule central to your project, estimate its α from a literature half-life, predict its response time, and name the experiment that would measure α directly."
 widgets: ["expression-kinetics"]
 notebook: "/notebooks/s02.ipynb"
+prework:
+  - source: "Alon 2nd ed."
+    locator: "Chapter 1, Transcription Networks: Basic Concepts"
+    required: true
+  - source: "MIT 8.591J"
+    locator: "Lec. 2, Input Function, Michaelis-Menten Kinetics, and Cooperativity"
+    url: "https://ocw.mit.edu/courses/8-591j-systems-biology-fall-2014/resources/input-function-michaelis-menten-kinetics-and-cooperativity/"
+    required: false
 ---
 
 import Widget from '../../components/widgets/expression-kinetics/Widget.astro';
@@ -64,7 +72,7 @@ Median mammalian protein half-lives are tens of hours, and in dividing cells dil
 
 ### RNA biology: knockdown speed belongs to the target
 
-One siRNA, 80% efficient — meaning it removes 80% of productive output, cutting $\beta$ to 0.2 of its old value — against two targets: transcript A with a 30-minute half-life, transcript B with 10 hours. Both will settle at 20% of their original level; efficiency sets the destination. But A closes half the remaining gap every 30 minutes: 60% of original at 30 min, near its 20% floor by 2 hours. B is still at 60% of original at 10 hours and around 35% at 24 hours. Same reagent, same efficiency, and a qPCR at 8 hours calls one knockdown a success and the other a failure. More siRNA cannot fix this — efficiency lives in $\beta$ and speed lives in $\alpha$, and you only touched $\beta$. Before blaming the reagent, look up the target's half-life; and if your readout is the encoded protein, you are waiting through a second $\ln 2/\alpha$ stacked on the first.
+One knockdown reagent, 80% efficient, against two targets: transcript A with a 30-minute half-life, transcript B with 10 hours. Both will settle at 20% of their original level; efficiency sets the destination. How fast they get there depends on the mechanism, and the equation tells you exactly how. A steric-block oligo or a transcriptional inhibitor cuts $\beta$ and leaves $\alpha$ alone, so each target relaxes on its *endogenous* half-life: A is near its 20% floor by 2 hours; B is still at 60% of original at 10 hours and around 35% at 24. A RISC-loaded siRNA instead cleaves its target — it *adds* removal, multiplying $\alpha$ fivefold at this efficiency — so both clocks shorten fivefold. But the ratio survives: B still takes twenty times longer than A, because the added removal scales with the turnover the target already had. Same reagent, same efficiency, and a qPCR at 8 hours can call one knockdown a success and the other a failure. Before blaming the reagent, look up the target's half-life; and if your readout is the encoded protein, you are waiting through a second $\ln 2/\alpha$ stacked on the first.
 
 ### Molecular genetics: when a phenotype is even possible
 
