@@ -2,9 +2,9 @@
 number: 1
 title: "What a model is for"
 module: "Framing"
-status: draft
+status: ready
 stats_checkpoint: "Effect size versus sample size"
-concept_summary: "Models as compressions with stated assumptions; prediction, explanation, and design as distinct purposes; order-of-magnitude estimation as a working habit."
+concept_summary: "Models are compressions with stated assumptions, built for prediction, explanation, or design — and an order-of-magnitude estimate with a units check is the first test any quantitative claim must pass."
 biologies:
   - field: "Gene regulation"
     example: "How long a transcription factor takes to find its site by 3D diffusion"
@@ -17,10 +17,98 @@ readings:
     authors: "Phillips & Milo"
     year: 2009
     journal: "PNAS"
+    doi: "10.1073/pnas.0907732106"
+    url: "https://doi.org/10.1073/pnas.0907732106"
     required: true
-verification_exercise: "A stated result with impossible units. Find it."
-assignment: "Estimate one number central to your own project from first principles, then look up the measured value. One page on the discrepancy."
+verification_exercise: "A two-sentence binding-kinetics result whose rate constant carries impossible units — and whose conclusion is off by a factor of a million because of it."
+assignment: "Estimate one number central to your own project from first principles, then look up the measured value. One page on the discrepancy, with a verification statement."
 widgets: []
+notebook: "/notebooks/s01.ipynb"
 ---
 
-Full session notes in preparation.
+This session asks you for arithmetic, not calculus. Three estimates, each done on paper in a few minutes, will tell you how long a transcription factor hunts for its binding site, how few copies of your favourite transcript a cell actually holds, and what one protein costs in ATP. All three surprise people who have worked on these molecules for years, and each changes what counts as a reasonable experiment.
+
+## The concept
+
+A model is a compression. You keep the two or three features you believe carry the behaviour and discard the rest — writing down what you discarded. The list of discards is not an apology at the end of the paper; it is the model. Two models of the same pathway differ precisely in what they ignore.
+
+A compression serves one of three purposes, and confusing them is the most common modelling error in the literature.
+
+**Prediction.** You want the right output for inputs you have not tried. The internals can be a black box. AlphaFold predicts structures while saying nothing about folding pathways, and that is fine, because prediction was the job.
+
+**Explanation.** You want to know why. Now the internal structure is the entire point, and a model that fits beautifully for the wrong reason is worse than useless: the fit gets mistaken for understanding.
+
+**Design.** You want to change the system and know in advance what will happen. This is the harshest purpose: the model must hold outside the regime it was fitted in, because leaving that regime is the point.
+
+A model that predicts well and explains nothing is fine, if prediction is what you wanted. Trouble starts when a model built for one purpose gets quietly used for another: a fitted curve treated as mechanism, a mechanistic cartoon trusted to extrapolate.
+
+Two habits come before any model. Order-of-magnitude estimation: get the number to within a factor of ten from things you already know, before you measure and before you believe anyone else's measurement. Dimensional analysis: the units on both sides of a claim must match. It sounds trivial. It is the fastest error detector in quantitative biology, and it needs no knowledge of the system — a rate constant with impossible units is wrong before you have read past the abstract.
+
+Both habits run on known numbers, which have a home: BioNumbers (bionumbers.hms.harvard.edu), a curated database of measured biological quantities, each with a source and a stable ID. Cite the ID. These notes do.
+
+## The same math, three biologies
+
+The move is identical each time: write the target as a product of numbers you know, carry the units through every step, and round hard.
+
+### Gene regulation: a repressor finds its operator
+
+One repressor molecule; one site of ~20 bp somewhere on the chromosome; a cell volume of about 1 µm³ (BNID 100004). How long does three-dimensional diffusion take to bring them together?
+
+For a diffusing molecule and a small target of radius $a$, the capture rate is $k = 4\pi D a$ — Smoluchowski's result. With one searcher and one target in volume $V$, the mean search time is
+
+$$
+t \approx \frac{V}{4\pi D a}.
+$$
+
+$D$ is the searcher's diffusion coefficient: GFP manages about 7.7 µm² s⁻¹ in *E. coli* cytoplasm (BNID 100193), and a transcription factor, slowed by transient nonspecific sticking to DNA, is nearer 3 µm² s⁻¹. The target radius $a$ is about 1 nm. Put the numbers in:
+
+$$
+t \approx \frac{1\ \mathrm{\mu m^3}}{4\pi \times 3\ \mathrm{\mu m^2\,s^{-1}} \times 10^{-3}\ \mathrm{\mu m}} \approx 30\ \mathrm{s}.
+$$
+
+Half a minute for a single copy; ten copies bring it to seconds. One conversion to bank: a single molecule per *E. coli* volume is about 2 nM — copy numbers and concentrations are the same currency. In molar units this ceiling is $4\pi D a \approx 2\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$, yet the lac repressor's measured in vitro association rate runs near $10^{10}\ \mathrm{M^{-1}\,s^{-1}}$ — hundreds of times faster than pure 3D diffusion permits. The discrepancy is a discovery, not an error: the repressor slides along nonspecific DNA, and this estimate is what exposed the missing mechanism. A model doing explanation.
+
+### RNA biology: copies of one transcript in one cell
+
+Start from mass. A mammalian cell carries roughly 10–20 pg of total RNA, and only 3–5% of that is mRNA; the rest is overwhelmingly rRNA and tRNA. Call it 0.5 pg of mRNA. An average transcript is ~2,000 nucleotides at ~330 Da each: about $7\times10^{5}$ Da, or $1.1\times10^{-18}$ g per molecule. Divide: about $4\times10^{5}$ mRNA molecules in the cell. Direct measurement lands in the same decade — around $2\times10^{5}$ per mouse fibroblast (BNID 106869).
+
+Now spread that over the ~10,000 genes a given cell type expresses: a mean of 20–40 copies per gene. The distribution is savagely skewed — a few hundred genes own most of the molecules — so the median gene sits at roughly 10–20 copies. If your gene is typical, its "expression level" is a couple of dozen molecules.
+
+Everything downstream follows. Single-molecule FISH can literally count your transcript. A scRNA-seq protocol capturing ~10% of molecules will report your gene as 0–3 counts per cell, and the zeros are sampling, not silencing. This estimate does design work: it tells you which measurements are feasible before you run them.
+
+### Protein biochemistry: the ATP price of one protein
+
+Polymerisation first. Charging a tRNA converts ATP to AMP — two high-energy phosphate bonds. EF-Tu delivery to the ribosome costs one GTP; EF-G translocation another. Call it four ATP equivalents per peptide bond. An average protein is ~400 residues, so about 1,600 ATP just to string it together — before folding, before quality control, before the amino acids themselves. If the cell also builds its monomers from glucose, add 10–70 ATP per residue depending on the amino acid, and the total climbs to around $10^{4}$ ATP per protein.
+
+Scale it up. An *E. coli* cell holds ~0.15 pg of protein; at ~33 kDa for a typical 300-residue bacterial protein that is about $3\times10^{6}$ molecules, so one division's worth of polymerisation alone costs a few $10^{9}$ ATP — the dominant line in the cell's construction budget. This is why fast-growing bacteria are up to one-third ribosome by dry mass, and why "just overexpress it" is a physiological intervention: an induced protein at a few percent of total protein is a measurable growth cost. Design again — this time as a constraint.
+
+Three fields, one method. Each estimate served a distinct purpose: the first explained a mechanism, the other two set the boundaries of what an experiment can be.
+
+## Find the error
+
+Every session hands you one analysis that is wrong, presented as if it were right. Your job: find the flaw. This one is two sentences long. A preprint reports:
+
+> The repressor associates with its operator with a rate constant $k_{\mathrm{on}} = 2\times10^{7}\ \mathrm{M\cdot s}$. At the measured nuclear repressor concentration of 20 nM, a vacated operator is therefore reoccupied within about 2.5 µs — orders of magnitude faster than transcription initiation, ruling out leaky expression between binding events.
+
+Everything you need is in those two sentences and this session. State the problem in one sentence, with units, before opening the resolution.
+
+<details>
+<summary>After you have tried</summary>
+
+Write the rate law. For a bimolecular association $A + B \rightarrow AB$, the rate is $k_{\mathrm{on}}[A][B]$ and must come out in $\mathrm{M\,s^{-1}}$, so $k_{\mathrm{on}}$ must carry $\mathrm{M^{-1}\,s^{-1}}$. The quoted $\mathrm{M\cdot s}$ is not a forgivable typo: no bimolecular rate constant can have those units, so the claim is broken before any biology enters.
+
+Assume the intended units were $\mathrm{M^{-1}\,s^{-1}}$ and redo the timescale. The mean time to reoccupy a free operator is $t = 1/(k_{\mathrm{on}}\,c)$ with $c = 20\ \mathrm{nM} = 2\times10^{-8}\ \mathrm{M}$, which gives $t = 2.5\ \mathrm{s}$ — not 2.5 µs. The preprint is off by $10^{6}$, the signature of a metric-prefix slip: plug in 20 mM instead of 20 nM and you reproduce their number exactly.
+
+So the conclusion inverts. RNA polymerase can initiate on a free promoter within about a second; a rebinding time of 2.5 s means transcripts do escape, and leaky expression is expected — which is what the lac operon actually shows. The units check took thirty seconds and needed no expertise in the system. That is why it comes first, every time.
+
+</details>
+
+## Before next session
+
+**Assignment.** Pick one number central to your own project: a concentration, a copy number, a rate, a timescale, an energetic cost. Estimate it from first principles on paper, as above, stating every assumption. Then find a measured value — BioNumbers first, primary literature second. Write one page on the discrepancy: your estimate, the measurement, and where the gap comes from. A tenfold gap with a diagnosed cause is worth more than agreement you cannot explain.
+
+Attach a verification statement — three sentences: what you checked, how you checked it, and what would have told you your answer was wrong. Every piece of work in this course carries one. Use whatever AI tools you like for arithmetic, plotting, and prose; the assumptions and the checks must be yours, because those are the only parts that will be discussed.
+
+**Notebook.** [The session notebook](/notebooks/s01.ipynb) redoes all three estimates in code and pushes each one further: search time against copy number, mean against median transcript counts, and the ATP burden of overexpression.
+
+**Reading.** Phillips & Milo, "A feeling for the numbers in biology" (PNAS, 2009) — required. Read it for the method, not the values: watch how every claim reduces to a product of a few measured numbers, and mark the numbers you could not have supplied yourself. Those are your BioNumbers homework.

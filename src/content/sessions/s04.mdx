@@ -1,0 +1,95 @@
+---
+number: 4
+title: "Positive feedback, bistability, memory"
+module: "Dynamics"
+status: ready
+stats_checkpoint: "Multiple comparisons and false discovery"
+concept_summary: "Positive feedback creates two self-maintaining states separated by an unstable threshold — bistability — and the resulting hysteresis is how cells remember without changing their DNA."
+biologies:
+  - field: "Molecular genetics"
+    example: "Lac operon bistability under a gratuitous inducer, and why lactose weakens the switch"
+  - field: "Protein biochemistry"
+    example: "Heritable prion states (Sup35 / PSI+) as protein bistability, with amyloid nucleation as the contrast"
+  - field: "Cell biology"
+    example: "Cell-fate commitment through a mutual-repression switch"
+readings:
+  - title: "Construction of a genetic toggle switch in Escherichia coli"
+    authors: "Gardner, Cantor & Collins"
+    year: 2000
+    journal: "Nature"
+    doi: "10.1038/35002131"
+    url: "https://doi.org/10.1038/35002131"
+    required: true
+  - title: "Multistability in the lactose utilization network of Escherichia coli"
+    authors: "Ozbudak, Thattai, Lim, Shraiman & van Oudenaarden"
+    year: 2004
+    journal: "Nature"
+    doi: "10.1038/nature02298"
+    url: "https://doi.org/10.1038/nature02298"
+    required: false
+verification_exercise: "A phase portrait with an intersection labelled stable that the vector field flows away from — read stability from the arrows, no eigenvalues needed."
+assignment: "Find one threshold-like or committed transition in your system; sketch the two states and the experiment that would distinguish hysteresis from a sharp-but-reversible response."
+widgets: ["bistability-phase-plane"]
+notebook: "/notebooks/s04.ipynb"
+---
+
+import Widget from '../../components/widgets/bistability-phase-plane/Widget.astro';
+
+Induce the *lac* operon with the right inducer, wash it out, and the operon stays on — for generations. Withdraw a differentiation cue after commitment and the cell does not drift back to being a progenitor. Session 2 says this cannot be slow kinetics: response times are set by degradation and dilution, which run on minutes to hours, not generations. It is memory, and positive feedback is how cells build memory out of ordinary, unstable molecules.
+
+## The concept
+
+Go back to the rate-balance plot from session 2. You drew production rate and removal rate against concentration; every crossing is a steady state, because there production exactly cancels removal. With constant production there was one flat line, one rising line, one crossing — one destination, no choice.
+
+Now let the protein activate its own gene. Production is no longer flat; it is S-shaped, low until $x$ nears a threshold, then climbing steeply to a ceiling:
+
+$$\frac{dx}{dt} \;=\; \beta\,\frac{x^{n}}{K^{n}+x^{n}} \;-\; \alpha x$$
+
+Here $x$ is the concentration of the protein (nM), $\beta$ the maximal production rate (nM per minute), $K$ the concentration giving half-maximal activation (nM), $n$ the cooperativity (dimensionless; you need $n \geq 2$ — dimers or better — for what follows), and $\alpha$ the degradation-plus-dilution rate (per minute).
+
+An S-shaped curve can cross a straight line three times. Read each crossing exactly as in session 2: just left of the lowest crossing removal beats production and $x$ falls back; just right of it production wins and $x$ rises back. Arrows point in from both sides — stable — and the same reading makes the highest crossing stable. The middle crossing is the opposite: arrows point away on both sides. A cell sitting there is balanced on a ridge; a few molecules either way send it to the high state or the low one. One circuit, two self-maintaining states, an unstable threshold between them. That is bistability.
+
+Hysteresis follows at once. Feed the loop a little from outside — an inducer — and slide that input up. The OFF crossing and the threshold move toward each other, meet, and annihilate; the cell has nowhere to go but ON, and jumps. Now slide the input back down. The ON state does not vanish at the same input; with strong feedback it can survive all the way to zero. Up-sweep and down-sweep switch at different places, and between those thresholds the cell's state is decided by its history, not its present environment. A measured hysteresis loop is the experimental fingerprint of bistability.
+
+Real switches usually involve two players, so go two-dimensional — what changes is the reading, not the difficulty. Take two repressors, $u$ and $v$, each shutting off the other's gene: the toggle switch Gardner, Cantor and Collins built in *E. coli*. Draw the curve where $u$'s production balances its removal (the $u$-nullcline), then the same for $v$. Steady states sit where the curves intersect — both balances holding at once. In each region between the curves, the signs of the two rates set the arrow directions, and the arrows tell you everything: two intersections collect trajectories ($u$ high with $v$ low, and the mirror image), while the middle one is a saddle that trajectories approach and then veer away from. The plane splits into two basins of attraction divided by a ridge line, the separatrix. Where a cell ends up depends on nothing except which side of that line it starts on.
+
+Drag the starting point around the plane below. Watch distant starting points funnel into the same attractor, then cross the separatrix and watch the destination flip.
+
+<Widget />
+
+## The same math, three biologies
+
+### Molecular genetics: the lac operon, condition included
+
+The loop: LacY permease imports inducer, inducer pulls LacI off the operator, more permease gets made. Ozbudak and colleagues (2004) put a fluorescent reporter on the operon and induced with TMG — a gratuitous inducer, one that triggers the system but cannot be metabolised. In a defined window of TMG concentration (a few to a few tens of micromolar in their strains), genetically identical cells were either fully ON or fully OFF, and which one depended on whether their ancestors had been induced. That is the hysteresis loop from the concept section, measured in single cells.
+
+The caveat is the course's thesis. Swap TMG for lactose itself and the cell eats the inducer. Consumption weakens the positive loop — precisely the term the rate-balance plot says the switch cannot spare — and bistability is no longer the generic outcome. The bistability does not belong to the *lac* circuit alone; it belongs to circuit plus condition, and the model says which conditions matter and why. "Is this system bistable?" is an incomplete question. "Under what conditions?" is the one the math answers.
+
+### Protein biochemistry: a true protein switch, and a lookalike
+
+Bistability does not need genes. Yeast Sup35, a translation termination factor, exists in a soluble working form and a self-templating aggregated conformation; aggregate converts soluble protein into more aggregate. That is autocatalysis — positive feedback written in protein conformation. The result is the prion state called PSI+: two heritable states of a genetically identical cell, each propagated through divisions, each switchable to the other at low frequency (cells can be cured back to the soluble state). Two attractors, memory, no change in DNA. Genuine bistability.
+
+Now the lookalike. Amyloid aggregation in a test tube also shows a threshold: below a critical concentration nothing happens; above it, a lag, then fibrils. It is tempting to call that bistability. Resist. Above threshold the reaction runs downhill to fibrils and stays there — there are not two states that the same conditions can each maintain, and there is no loop to traverse, because you cannot sweep back. A concentration threshold plus irreversible aggregation is one attractor whose position moved, not two attractors with a separatrix. The test is always the same: can the system hold either state under identical conditions, and switch in both directions? The prion passes; a fibril reaction fails. Telling these apart is the skill this session exists to teach.
+
+### Cell biology: commitment is a basin
+
+The textbook fate switch is two lineage-determining factors repressing each other — GATA1 and PU.1 in blood progenitors is the classic pair — which is the toggle geometry exactly. Here the phase plane acquires physiological meaning. The attractors are fates. The separatrix is the commitment boundary. A progenitor sits near the ridge, and a differentiation signal does not need to specify the outcome or to stay around; it only needs to push the cell across the separatrix, and the circuit holds the fate after the signal is gone. That is what commitment means dynamically: the state is maintained by the network, not by the instruction. It also defines reprogramming — a perturbation large enough to carry the cell back over the ridge.
+
+## Find the error
+
+You get a phase portrait of a two-repressor circuit: two nullclines, three intersections, vector-field arrows drawn honestly. The middle intersection carries the label "stable steady state — cells accumulate here," and the figure claims the population should show a third, intermediate expression state. Check the label against the arrows, using nothing else.
+
+<details>
+<summary>After you have tried</summary>
+
+Look at the arrows around the middle intersection. Along one diagonal they point inward; along the other they point away. A cell displaced even slightly off the incoming direction is carried off to one of the outer states — a saddle, not an attractor, exactly like the middle crossing in the 1D rate-balance plot. No eigenvalues, no linearisation: if the arrows near a point flow away from it in any direction, it is not stable, whatever the caption says. The biology agrees — bistable populations pile up at the two outer states and thin out in the middle.
+
+</details>
+
+## Before next session
+
+Find one threshold-like or committed transition in your own system — an all-or-none induction, a differentiation step, a stress state that outlasts the stress. Sketch the two states; words are fine. Then design, on paper, the experiment that would tell hysteresis apart from a sharp-but-reversible response: sweep the input up and then down and ask whether the two thresholds coincide, or induce, wash out, and ask whether the state persists under conditions that never would have induced it. A steep dose-response that retraces itself is ultrasensitivity; a loop, or persistence after washout, is memory. Bring the sketch.
+
+The [notebook](/notebooks/s04.ipynb) builds all of this: the rate-balance picture, an input sweep that draws the loop, the toggle phase plane, and a sharp-but-reversible control to compare against.
+
+Read Gardner, Cantor & Collins (2000) for the order of operations: the phase-plane analysis came first and said what a working switch would need — cooperativity and balanced repressor strengths — before any cloning. Optional: Ozbudak et al. (2004), for the measured hysteresis window and for what happens when the inducer is one the cell can eat.

@@ -35,21 +35,21 @@ notebook: "/notebooks/s05.ipynb"
 
 import Widget from '../../components/widgets/ffl-simulator/Widget.astro';
 
-Print the transcription network of *E. coli* and one three-node pattern jumps out: a regulator X controls a second regulator Y, and both control a target Z. This feed-forward loop recurs dozens of times where chance predicts a handful, and the recurrence is not decoration — the pattern computes. Once you can read the signs on its three arrows, you can predict a gene's dynamics before you run the time course, and you will know which time course to run.
+Print the transcription network of *E. coli* and one three-node pattern jumps out: a regulator X controls a second regulator Y, and both control a target Z. This feed-forward loop recurs dozens of times where chance predicts a handful, and the recurrence is not decoration — the pattern computes. Read the signs on its three arrows and you can predict a gene's dynamics before running the time course, and know which time course to run.
 
 ## The concept
 
 The feed-forward loop (FFL) has three arrows: X regulates Y, X regulates Z, Y regulates Z. Each arrow activates or represses, giving eight sign combinations. If the indirect path X→Y→Z carries the same net sign as the direct X→Z arm, the loop is **coherent**; otherwise **incoherent**. Two of the eight dominate real transcription networks: the coherent type-1 FFL (all arrows activating) and the incoherent type-1 FFL (X activates Y and Z, Y represses Z). Your assigned reading, Mangan & Alon, works out what each one does.
 
-**The coherent type-1 FFL with AND logic is a sign-sensitive delay.** Z needs X and Y together. When X steps ON, Z must wait for Y to accumulate past its threshold at the Z promoter — a delay of order Y's response time, $\ln 2/\alpha_Y$, where $\alpha_Y$ is Y's degradation-plus-dilution rate in min⁻¹. This is session 2 again: the intermediate's degradation rate sets the timescale. When X steps OFF, the AND gate breaks instantly and Z shuts off with no delay. The asymmetry makes the circuit a persistence detector. If Y's half-life is 7 minutes, a 2-minute flicker of X never reaches Z; only a sustained input gets through.
+**The coherent type-1 FFL with AND logic is a sign-sensitive delay.** Z needs X and Y together. When X steps ON, Z waits for Y to accumulate past its threshold at the Z promoter — a delay of order Y's response time, $\ln 2/\alpha_Y$, where $\alpha_Y$ is Y's degradation-plus-dilution rate in min⁻¹. Session 2 again: the intermediate's degradation rate sets the timescale. When X steps OFF, the AND gate breaks instantly and Z shuts off with no delay. The asymmetry makes the circuit a persistence detector: with a 7-minute half-life for Y, a 2-minute flicker of X never reaches Z; a sustained input gets through.
 
-**The incoherent type-1 FFL is a pulse generator.** The direct arm switches Z on fast; the delayed repressive arm then shuts it down. A step of input becomes a pulse of output, and the same head start makes the initial rise faster than simple regulation reaching the same final level. In a particular regime the I1-FFL does something stronger. If Y tracks X and Z production senses their ratio,
+**The incoherent type-1 FFL is a pulse generator.** The direct arm switches Z on fast; the delayed repressive arm then shuts it down. A step of input becomes a pulse of output, and the head start makes the initial rise faster than simple regulation reaching the same level. In a particular regime the I1-FFL does something stronger. If Y tracks X and Z production senses their ratio,
 
 $$
 \frac{dZ}{dt} = \beta_Z\,\frac{X}{Y} - \alpha_Z Z
 $$
 
-where $X$ and $Y$ are the two regulators' concentrations, $\beta_Z$ is maximal Z production in molecules per minute, and $\alpha_Z$ is Z's removal rate in min⁻¹ — then doubling X eventually doubles Y, the ratio returns to where it was, and Z's entire response depends only on the *fold change* in input, not its absolute level. Hold that thought for the signalling section.
+where $X$ and $Y$ are the two regulators' concentrations, $\beta_Z$ is maximal Z production in molecules per minute, and $\alpha_Z$ is Z's removal rate in min⁻¹ — then doubling X eventually doubles Y, the ratio recovers, and Z's entire response depends only on the *fold change* in input, not its absolute level. Hold that thought for the signalling section.
 
 Drive both circuits yourself. Flip between coherent and incoherent, then switch the input to a pulse train and shorten the pulses until the coherent loop's output disappears.
 
@@ -57,9 +57,9 @@ Drive both circuits yourself. Flip between coherent and incoherent, then switch 
 
 ### What "motif" means, statistically
 
-Five minutes on the word itself, because it is doing statistical work. A motif is not a pattern that appears often. It is a pattern that appears **more often than expected under a null model** — and "expected" has to be computed, not assumed. The standard null is **degree-preserving randomization**: take the real network, pick two arrows at random, and swap their targets; repeat thousands of times. Every gene keeps its exact number of incoming and outgoing arrows, but who points at whom is scrambled. Generate a thousand such shuffled networks, count FFLs in each, and that histogram is what chance means *for this network*. A motif is a real count sitting far out in its tail — a z-score, or an empirical p-value.
+Five minutes on the word itself, because it is doing statistical work. A motif is not a pattern that appears often. It is a pattern that appears **more often than expected under a null model** — and "expected" has to be computed, not assumed. The standard null is **degree-preserving randomization**: take the real network, pick two arrows at random, swap their targets, repeat thousands of times. Every gene keeps its exact number of incoming and outgoing arrows, but who points at whom is scrambled. Generate a thousand shuffled networks, count FFLs in each, and that histogram is what chance means *for this network*. A motif is a real count far out in its tail — a z-score, or an empirical p-value.
 
-Why preserve degrees? Because hubs make triangles for free. A regulator with 200 targets that also regulates other regulators will sit in many three-node patterns by arithmetic alone. A null that ignores degrees declares every hub-heavy network motif-rich and tells you nothing. This grounding is all you need today; the full treatment of network nulls returns in session 8.
+Why preserve degrees? Because hubs make triangles for free: a regulator with 200 targets that also regulates other regulators sits in many three-node patterns by arithmetic alone, so a null that ignores degrees declares every hub-heavy network motif-rich. This grounding is all you need today; the full treatment of network nulls returns in session 8.
 
 ## The same math, three biologies
 
@@ -69,21 +69,21 @@ When glucose runs out, cAMP rises and activates CRP. CRP activates *araBAD* dire
 
 ### RNA biology: microRNA loops that buffer
 
-A transcription factor activates a target gene and also activates a microRNA that represses the same target: an incoherent FFL running partly through RNA. Here the payoff is usually not a pulse but **noise buffering**. Fluctuations in the factor hit target and miRNA together, and the repressive arm partially cancels them, so target protein is steadier than either arm alone would make it. Osella and colleagues (2011) showed in models that miRNA I1-FFLs damp target fluctuations across a wide parameter range, and Siciliano and colleagues (2013) built synthetic versions in mammalian cells and measured lower protein noise at the same mean. Note where the effect lives: in the cell-to-cell distribution, not the mean — exactly the distinction today's stats checkpoint is about. A bulk Western cannot see this function at all.
+A transcription factor activates a target gene and also activates a microRNA that represses the same target: an incoherent FFL running partly through RNA. Here the payoff is usually not a pulse but **noise buffering**. Fluctuations in the factor hit target and miRNA together, and the repressive arm partially cancels them, so target protein is steadier than either arm alone would make it. Osella and colleagues (2011) showed in models that miRNA I1-FFLs damp target fluctuations across a wide parameter range; Siciliano and colleagues (2013) built synthetic versions in mammalian cells and measured lower protein noise at the same mean. Note where the effect lives: in the cell-to-cell distribution, not the mean — today's stats checkpoint, exactly. A bulk Western cannot see this function at all.
 
 ### Signalling: fold-change detection, and a circuit that is not an FFL
 
-In single cells, absolute nuclear ERK2 levels before and after EGF vary widely from cell to cell, but the *fold change* of the response is nearly uniform (Cohen-Saidon and colleagues, 2009). The Goentoro reading shows that an I1-FFL in the ratio-sensing regime above delivers exactly this: the output responds to relative input changes and ignores the absolute background — useful when basal levels differ two-fold between neighbouring cells for reasons that carry no signal.
+In single cells, absolute nuclear ERK2 levels before and after EGF vary widely from cell to cell, but the *fold change* of the response is nearly uniform (Cohen-Saidon and colleagues, 2009). The Goentoro reading shows that an I1-FFL in the ratio-sensing regime above delivers exactly this: output responds to relative input changes and ignores absolute background — useful when basal levels differ two-fold between neighbours for reasons that carry no signal.
 
 Now the contrast, and it matters. Bacterial chemotaxis also "responds then returns to baseline," but its perfect adaptation is **integral negative feedback**, not a feed-forward loop: receptor activity drives a methylation system that accumulates the error between output and baseline and keeps pushing until that error is exactly zero (Barkai & Leibler, 1997). Same behaviour, two circuits — so what data discriminate them? First, exactness and robustness: integral feedback returns output *exactly* to baseline for any step size, and the precision survives over-expressing pathway components; I1-FFL adaptation is generically approximate, and its post-step baseline drifts when expression levels change. Second, causality: feedback runs through the output, feed-forward does not. Clamp the output pharmacologically and in a feedback circuit the upstream components respond; in a feed-forward circuit nothing upstream notices. Two time courses and one clamp settle what the cartoon cannot.
 
 ## Find the error
 
-You get a paragraph from a (fabricated) manuscript, presented as if it were fine:
+A paragraph from a (fabricated) manuscript, presented as if it were fine:
 
 > "We assembled a regulatory network of 2,400 ChIP-derived edges among 1,860 genes. Scanning all three-node subgraphs, we identified 212 feed-forward loops. FFLs are therefore strongly enriched in this network, and we conclude that FFL-based regulation is a design principle of this genome."
 
-The dataset is real-looking, the count is arithmetic, the software is fine. Your job: state precisely which word in the claim is unsupported, and what analysis would be needed to support it.
+The count is arithmetic and the software is fine. Your job: state precisely which word in the claim is unsupported, and what analysis would support it.
 
 <details>
 <summary>After you have tried</summary>
@@ -96,6 +96,6 @@ The word is **enriched**. 212 is a count; enrichment is a comparison, and the pa
 
 **Assignment.** Find one candidate motif in the regulation of your own system — a factor and a miRNA sharing a target, two kinases converging on one substrate, a regulator controlling another regulator and its target. Draw the three arrows with signs, classify coherent or incoherent, and predict the dynamic function. Then state the time course that would test it: what input step, what readout, and — using session 2 — sampling times placed relative to the intermediate's response time, not on a round-number grid. Bring one slide or one paragraph.
 
-**Reading.** Mangan & Alon (required): read it for the eight-type classification and for how each function falls out of sign structure plus promoter logic — skim the equations, own the table. Goentoro et al. (optional): read it for what a circuit must satisfy for its output to depend only on fold changes, and why that is a strong, testable claim.
+**Reading.** Mangan & Alon (required): read it for the eight-type classification and how each function falls out of sign structure plus promoter logic — skim the equations, own the table. Goentoro et al. (optional): read it for what a circuit must satisfy for its output to depend only on fold changes.
 
-The [session notebook](/notebooks/s05.ipynb) has four exercises: measure the coherent loop's delay against $\ln 2/\alpha_Y$, shape the incoherent pulse, verify fold-change detection numerically, and build the degree-preserving null yourself on a small network. Next session, we make expression stochastic — and the mean stops being the story entirely.
+The [session notebook](/notebooks/s05.ipynb) has four exercises: measure the coherent loop's delay against $\ln 2/\alpha_Y$, shape the incoherent pulse, verify fold-change detection numerically, and build the degree-preserving null on a small network. Next session, expression turns stochastic — and the mean stops being the story entirely.

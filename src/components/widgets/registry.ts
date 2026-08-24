@@ -118,7 +118,7 @@ export const WIDGETS: WidgetEntry[] = [
       'Assumes independent tests — correlated tests make Bonferroni conservative and complicate FDR guarantees.',
     sessions: [4, 8],
     rank: 8,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'False-positive count over m null tests against the Binomial(m, α) expectation; family-wise error under Bonferroni against 1−(1−α/m)^m.',
   },

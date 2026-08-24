@@ -13,6 +13,7 @@ import BistabilityPhasePlaneWidget from '../components/widgets/bistability-phase
 import ProofreadingCascadeWidget from '../components/widgets/proofreading-cascade/Widget.astro';
 import AutoregulationComparisonWidget from '../components/widgets/autoregulation-comparison/Widget.astro';
 import FflSimulatorWidget from '../components/widgets/ffl-simulator/Widget.astro';
+import MultipleTestingWidget from '../components/widgets/multiple-testing/Widget.astro';
 
 const wrappers: Record<string, any> = {
   'expression-kinetics': ExpressionKineticsWidget,
@@ -22,6 +23,7 @@ const wrappers: Record<string, any> = {
   'proofreading-cascade': ProofreadingCascadeWidget,
   'autoregulation-comparison': AutoregulationComparisonWidget,
   'ffl-simulator': FflSimulatorWidget,
+  'multiple-testing': MultipleTestingWidget,
 };
 
 const entries = [...WIDGETS].sort((a, b) => a.rank - b.rank);
