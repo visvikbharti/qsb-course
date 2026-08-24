@@ -1,0 +1,42 @@
+---
+number: 12
+title: "Capstone presentations"
+module: "Synthesis"
+status: ready
+stats_checkpoint: "Reproducibility and preregistration"
+concept_summary: "Ten minutes to present a quantitative piece of your own project — judged on assumptions stated, failure modes identified, and how you verified it, with one question guaranteed: what would have told you this was wrong?"
+biologies:
+  - field: "Track A: Build"
+    example: "A minimal model of one process in your own system, with the regime where it fails"
+  - field: "Track B: Break"
+    example: "A published quantitative claim in your field, stress-tested statistically"
+  - field: "Track C: Benchmark"
+    example: "An evaluation designed to expose where a published ML model is weak"
+readings: []
+verification_exercise: "No planted error today — the talks are the exercise, and the audience does the finding, live."
+widgets: []
+---
+
+Eleven sessions ago you estimated a number on paper. Today you present quantitative work built on your own system, to a room that has spent a term learning to find the error in exactly this kind of work. Nothing in this course was ever about the code; this session is where that becomes concrete.
+
+## The format
+
+The opening 15 minutes are the final stats checkpoint — reproducibility and preregistration — folded in as planned: what changes when you commit to an analysis plan before you see the data, and why every talk today should be able to say which of its choices were made in advance.
+
+Then presentations. Each student presents for **10 minutes**: the question, the assumptions, what the model or reanalysis showed, and where it breaks. Tracks and written deliverables are on the [capstone page](/capstone) — five pages, a reproducible notebook, a verification statement. The talk is the deliverable that matters.
+
+One question is mandatory for every single talk, no exceptions:
+
+**What would have told you this was wrong?**
+
+If the answer is ready — a units check that would have failed, a null model that would have matched, a data split that would have collapsed the accuracy — the work is done. If the answer is "nothing," that is the finding, and it is worth saying out loud.
+
+The room's job is verification, not applause. Questions target assumptions and failure modes: which discarded feature would change the conclusion if it were put back, which parameter the result is most fragile to, what the model predicts outside the regime it was fitted in. "Nice slides" is not a question. Nobody is judged on polish, code, or how impressive the result looks — only on assumptions stated, failure modes identified, and the quality of the checking.
+
+## Find the error, live
+
+Every session handed you an analysis that was wrong, presented as if it were right. Today the errors are not planted, and finding them is your job as an audience member. Listen the way you learned to read: do the units close? Is $n$ animals or wells? Is a correlation carrying a causal claim? Does the mean hide the distribution? Was the model used where it was fitted, or beyond?
+
+Ask one such question per talk. Aim it at an assumption, not a preference — "why linear degradation?" beats "have you considered a different colour scheme?" A sharp question here is the same skill as a verification statement, pointed outward.
+
+No notebook. No assignment. The habit the course leaves you with fits in one sentence: before you believe an analysis — yours, a paper's, or an AI's — know what would have told you it was wrong.

@@ -1,0 +1,123 @@
+---
+number: 7
+title: "Kinetic proofreading and specificity"
+module: "Stochasticity and single cells"
+status: ready
+stats_checkpoint: "Power and design"
+concept_summary: "Equilibrium binding caps how well any molecular machine can tell right from wrong; spending free energy on irreversible discard steps buys discrimination beyond that cap, and the bill is paid in ATP, GTP, and delay."
+biologies:
+  - field: "Translation"
+    example: "Ribosomal tRNA selection: initial selection plus a GTP-hydrolysis-gated proofreading step, missense error near 1 in 10,000 codons"
+  - field: "Replication"
+    example: "DNA polymerase: the 3'-to-5' exonuclease as the proofreading step, carrying fidelity to 1 error in 10^7-10^8 bases before mismatch repair"
+  - field: "Protein biochemistry"
+    example: "Aminoacyl-tRNA synthetase double sieve: a steric synthetic site doing initial selection, a separate editing site doing the proofreading — twice over in several synthetases"
+  - field: "Immunology"
+    example: "T cell receptor discrimination of self from non-self: the same equations, run by a phosphorylation cascade instead of a GTPase"
+readings:
+  - title: "Kinetic Proofreading: A New Mechanism for Reducing Errors in Biosynthetic Processes Requiring High Specificity"
+    authors: "Hopfield"
+    year: 1974
+    journal: "PNAS"
+    doi: "10.1073/pnas.71.10.4135"
+    url: "https://doi.org/10.1073/pnas.71.10.4135"
+    required: true
+  - title: "Fidelity of Aminoacyl-tRNA Selection on the Ribosome: Kinetic and Structural Mechanisms"
+    authors: "Rodnina & Wintermeyer"
+    year: 2001
+    journal: "Annual Review of Biochemistry"
+    doi: "10.1146/annurev.biochem.70.1.415"
+    url: "https://doi.org/10.1146/annurev.biochem.70.1.415"
+    required: false
+verification_exercise: "A ribosome quoted as '99% specific' and read straight off as a 1% error rate — find the missing base rate, redo it as a conditional probability, and say how much of the cascade is needed to reach the error rate cells actually achieve."
+assignment: "Find the specificity problem in your own system: name the two things it must tell apart, estimate the error rate from the literature, and identify what the system spends — energy, time, or discarded material — to get it."
+widgets: ["proofreading-cascade"]
+notebook: "/notebooks/s07.ipynb"
+---
+
+import Widget from '../../components/widgets/proofreading-cascade/Widget.astro';
+
+Isoleucyl-tRNA synthetase has to tell isoleucine from valine. They differ by one methylene group, and its synthetic site rejects valine only about 200-fold — yet it mischarges tRNA$^\mathrm{Ile}$ roughly once in 3000. Something there does better than binding energy allows, and the same something sets the ribosome's error rate, your polymerase's fidelity, and whether a T cell fires.
+
+## The concept
+
+Two substrates compete for one site: the right one, R, and the wrong one, W, their complexes differing in free energy by $\Delta\Delta G$. At equilibrium the occupancies are locked to that difference:
+
+$$
+\frac{[\mathrm{EW}]}{[\mathrm{ER}]} = \frac{[\mathrm{W}]}{[\mathrm{R}]}\;e^{-\Delta\Delta G / k_\mathrm{B}T} \;\equiv\; \frac{[\mathrm{W}]}{[\mathrm{R}]}\cdot\frac{1}{f}
+$$
+
+$f$ is the discrimination factor, a pure number: how many times better the site holds R than W. At 37 °C, $k_\mathrm{B}T = 0.62\ \mathrm{kcal\,mol^{-1}}$, so a $\Delta\Delta G$ of $3\ \mathrm{kcal\,mol^{-1}}$ — roughly one wrong base pair in a codon–anticodon helix — gives $f \approx 130$.
+
+That is the cap. While every step from binding to product stays reversible, the wrong-to-right ratio in the product is $1/f$ and no rearrangement helps. A machine can move where the $\Delta\Delta G$ is spent — induced fit puts it into a forward rate rather than an off-rate — but one test buys one factor of $f$. Biology is well past that: codon–anticodon pairing offers $f \sim 10^2$ while translation errs near $10^{-4}$, and the $10^{-9}$ of genome replication would need $13\ \mathrm{kcal\,mol^{-1}}$ from a single base pair.
+
+Hopfield's 1974 escape is one structural move. Drive the bound complex through an **irreversible, energy-consuming step** into a second intermediate — for the ribosome, GTP hydrolysis — from which the substrate can again fall off and from which the route back is shut. It re-poses the same question, and with no way back its answer is independent of the first. Two tests of one $\Delta\Delta G$ give $f^2$; with $m$ proofreading steps:
+
+$$
+\eta(m) = f^{-(m+1)}
+$$
+
+$\eta$ is the wrong-to-right ratio in finished product, and $m = 0$ recovers the equilibrium bound. In units: $f = 100$ with one proofreading step gives one wrong residue per 10,000 inserted.
+
+The energy is not decoration. Let the second intermediate relax back to the first and the branch re-equilibrates, the two tests collapse into one, and $\eta$ returns to $1/f$: accuracy is purchased with free energy. Ninio reached the same scheme in 1975 from the other side, as a delay — a lag between binding and commitment lets the faster-leaving wrong substrate be gone before the machine commits.
+
+A discard step cannot tell what it is holding, only bias, so correct substrates are thrown out too, each discard costing a high-energy phosphate and a pass through the machine. Near the bound, $f^{m+1}$ discrimination costs about $f^{m}$ wasted hydrolyses and $f^{m}$ attempts per correct product.
+
+<Widget />
+
+Set $f = 100$ and step $m$ from 0 to 4: each step divides the error by 100 and multiplies energy and delay by 100. No real machine sits at $m = 4$; they take the first step or two, where discrimination is cheap, and stop.
+
+## The same math, four biologies
+
+### Translation: the ribosome asks twice, with a GTPase in between
+
+An aminoacyl-tRNA arrives in a ternary complex with EF-Tu and GTP. **Initial selection** comes first: codon recognition in the A site, then GTPase activation, which correct pairing accelerates by orders of magnitude, so near-cognates usually leave before hydrolysis. After hydrolysis the acceptor end must accommodate into the peptidyl transferase centre — the **proofreading** step, made independent of the first by the hydrolysis between them. Rodnina and Wintermeyer's rate constants put most discrimination in forward rates rather than off-rates: induced fit doing work Hopfield assigned to dissociation, architecture unchanged. Two stages, each worth roughly $10^2$, put the missense error near $10^{-4}$ per codon, at one GTP per rejected ternary complex.
+
+### Replication: the polymerase and the exonuclease behind it
+
+Base pairing alone gives an error near $10^{-1}$–$10^{-2}$; active-site geometry and induced fit bring insertion fidelity to $10^{-5}$–$10^{-6}$. The proofreading step sits elsewhere: a 3'-to-5' exonuclease site 30 to 40 Å away. A mismatched primer terminus frays, partitions into that site, and the nucleotide is excised as a monophosphate — irreversibly, which is what makes it a second, independent test. It multiplies fidelity by 10 to 100, to $10^{-7}$–$10^{-8}$. Mismatch repair, a separate system reading strand marks rather than re-testing the same $\Delta\Delta G$, takes the genome to $10^{-9}$–$10^{-10}$. The polymerase pays in discarded dNTPs, correct ones included, and in fork pauses.
+
+### Protein biochemistry: the aminoacyl-tRNA synthetase double sieve
+
+The two sieves are not the same operation. The **coarse sieve is the synthetic site**, shaped to exclude amino acids larger than the cognate one: equilibrium steric selection, i.e. initial selection, not proofreading. For isoleucyl-tRNA synthetase it rejects valine only about 200-fold, because valine is *smaller*, and a pocket cannot exclude something for being too small. The **second sieve is the editing site**, a separate domain admitting anything valine-sized or smaller and hydrolysing it: the dedicated proofreading step. In several synthetases that proofreading runs twice — **pre-transfer editing** hydrolyses the misactivated adenylate, **post-transfer editing** the mischarged tRNA — each discarding an ATP already spent on the error. Result: mischarging near 1 in 3000 from a binding difference that alone allows 1 in 200.
+
+### Immunology: a T cell running the same equations
+
+A T cell must respond to a handful of agonist peptide–MHC complexes among $10^5$ self peptides differing only a few-fold in receptor dwell time. McKeithan's 1995 model is the Hopfield cascade in different hardware: an engaged receptor accumulates ITAM phosphorylations by Lck, each an ATP-consuming step, and if the pMHC dissociates, phosphatases strip them within a second. Full reset on dissociation is the Hopfield discard, and $N$ steps raise a dwell-time ratio to roughly its $N$th power: a threefold off-rate difference becomes a thousandfold difference in firing, priced in seconds of sustained engagement before commitment. The modern refinement is the tradeoff: more steps sharpen discrimination but slow the response and cost sensitivity, each being another chance to lose a real agonist. Specific, fast, and able to see ten molecules cannot all be maximised, so how many steps the TCR runs is a live research question.
+
+## Find the error
+
+One paragraph from an AI-drafted discussion section:
+
+> "Initial selection rejects near-cognate ternary complexes with 99% specificity and accepts cognate complexes with probability 0.999. The probability that an inserted amino acid is correct is therefore 0.99 — a missense error near 1 in 100, the same order as the $10^{-4}$ measured in cells once proofreading is included."
+
+The measurements may be perfect; the inference is not. Find the error, then recompute properly.
+
+<details>
+<summary>After you have tried</summary>
+
+The 99% is a conditional probability pointing the wrong way. "99% specific" is $P(\text{reject} \mid \text{wrong})$; the claim needs $P(\text{wrong} \mid \text{inserted})$, and converting one into the other takes a base rate, which is missing.
+
+At any codon there is one cognate tRNA species and many near-cognate ones, so near-cognates outnumber the cognate complex at the A site by roughly ten to one:
+
+$$
+\frac{P(\text{wrong inserted})}{P(\text{right inserted})} = \frac{N_\mathrm{W}}{N_\mathrm{R}} \cdot \frac{P(\text{accept} \mid \text{wrong})}{P(\text{accept} \mid \text{right})} = 10 \times \frac{0.01}{0.999} \approx 0.1
+$$
+
+One inserted residue in ten is wrong, not one in a hundred. The base rate costs a full order of magnitude, and always in this direction, because the wrong substrates are the abundant ones.
+
+Run it forwards: $\eta = 10^{-4}$ against a tenfold base rate needs discrimination $10^5$, and at $f \approx 10^2$ one test gives $10^2$, two $10^4$, three $10^6$ — the measured error sits where initial selection plus one proofreading step puts it. The base rate is half the reason the cascade exists.
+
+The structure returns in session 9, and in session 10 as a classifier reported at 99% specificity on a balanced test set which, run where true positives are 1 in $10^4$, returns a list almost entirely false. Ask what the prevalence was.
+
+</details>
+
+## Before next session
+
+The assignment: find the specificity problem in your own system. Three steps, one page.
+
+First, name the discrimination — what two things must your machine, pathway, or assay tell apart, and what is the physical difference between them? One methylene, one hydrogen bond, a threefold dwell time. Second, get the error rate from the literature, with the citation; if nobody has measured it, bound it — what would the phenotype be at ten times that rate? Third, and this is the part that matters, identify what the system pays: hydrolysed nucleotides, discarded intermediates, delay before commitment, correct substrate thrown out with the wrong. If you find no payment, either the accuracy is within the equilibrium cap — check with a $\Delta\Delta G$ estimate — or you have not found the proofreading step yet.
+
+The reading is Hopfield 1974, four pages. Read it for one thing: why the intermediate must be reached by a path that is not the reverse of the discard path, and what happens when that fails. The optional Rodnina and Wintermeyer review is the measured rate constants behind the ribosome section.
+
+The [session notebook](/notebooks/s07.ipynb) turns $\Delta\Delta G$ into a discrimination factor, prices the cascade, breaks proofreading by letting the discard step reverse, and redoes the base-rate arithmetic.

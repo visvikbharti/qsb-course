@@ -1,0 +1,120 @@
+---
+number: 11
+title: "Mechanistic and learned models together"
+module: "Machine learning where it earns its place"
+status: ready
+stats_checkpoint: "Model selection and cross-validation"
+concept_summary: "A mechanistic term inside a learned model is a prior that buys data efficiency, extrapolation and interpretable failure at the price of bias when it is wrong — and only an ablation on the right held-out split tells you whether it is doing work or decoration."
+biologies:
+  - field: "Molecular genetics"
+    example: "Single-cell perturbation response: a curated regulatory graph as a prior, tested by retraining on a randomised graph and holding out whole perturbations"
+  - field: "Protein biochemistry"
+    example: "Structure-informed stability prediction: a physical energy term enforces antisymmetry, so the reverse mutation must flip the sign of ΔΔG"
+  - field: "RNA biology"
+    example: "Co-transcriptional splicing: a kinetic model has an elongation-rate term, a sequence-only predictor structurally cannot respond to one"
+readings:
+  - title: "Causal machine learning for single-cell genomics"
+    authors: "Tejada-Lapuerta, Bertin, Bauer, Aliee, Bengio & Theis"
+    year: 2025
+    journal: "Nature Genetics"
+    doi: "10.1038/s41588-025-02124-2"
+    url: "https://doi.org/10.1038/s41588-025-02124-2"
+    required: true
+  - title: "Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines"
+    authors: "Ahlmann-Eltze, Huber & Anders"
+    year: 2025
+    journal: "Nature Methods"
+    doi: "10.1038/s41592-025-02772-6"
+    url: "https://doi.org/10.1038/s41592-025-02772-6"
+    required: true
+verification_exercise: "A 'mechanism-informed' network whose physics term is credited with the performance — read the ablation table and the fitted rate constants, and name the one experiment the authors never ran."
+assignment: "Sketch the hybrid model of your own system: what you would hard-code from mechanism, what you would learn, and the ablation plus held-out split that would show the mechanistic part earns its place."
+widgets: []
+notebook: "/notebooks/s11.ipynb"
+---
+
+You have a mechanistic model that fits four timepoints with three rate constants. Someone down the corridor has a network trained on three hundred thousand cells. The question is not which wins — it is whether, once you bolt them together, the mechanistic half does real work or is there because reviewers like mechanism. Sessions 2 through 9 built the toolkit that answers that.
+
+## The concept
+
+A learned model searches a huge space of functions for one mapping input to output. The data are finite, so the gap gets filled by whatever assumptions the architecture carries. A mechanistic term deletes most of that space before training — that is all a prior is.
+
+Three things it buys. **Data efficiency:** a two-parameter production–degradation model is pinned by five well-placed timepoints; learning the same curve from scratch takes hundreds. **Extrapolation:** inside the training cloud any flexible model interpolates fine; outside it — a dose you never gave, a double knockout you never made — structure is the only thing carrying you, and that is the regime almost no benchmark tests. **Interpretable failure:** a broken mechanistic model names its break — a fitted degradation rate of 40 h against a measured 6 h. A black box just hands you a wrong number.
+
+One thing you pay, and it is not small. A wrong prior is bias, and bias does not shrink with sample size: variance falls roughly as $1/n$, but a mis-specified mechanistic term is wrong at every $n$. Mechanism is a bet that yours holds where you use it.
+
+Mechanism enters three ways, ordered by how hard each is to fake. **Hard structure:** the forward pass *is* the mechanism — an ODE inside the network, a conservation law, a symmetry the architecture cannot violate. **Constrained parameters:** the learned quantities are rate constants or energies, with units, checkable against measurement. **A soft penalty:** a loss term weighted by $\lambda$, where a small enough $\lambda$ makes the mechanism a citation rather than a constraint.
+
+The common hybrid looks like
+
+$$
+\hat{y}(x) = f_{\mathrm{mech}}(x;\theta) + g(x;\phi).
+$$
+
+$\hat{y}$ is the observable in its own units — transcripts per cell, $\mathrm{kcal\,mol^{-1}}$, percent spliced in. The $\theta$ mean something physical, a degradation rate in $\mathrm{h^{-1}}$; the $\phi$ mean nothing. Does deleting $f_{\mathrm{mech}}$ change $\hat{y}$ on data never seen?
+
+Your critique toolkit is already built. Session 2: does the response time track a degradation rate, or relax at whatever speed the fit prefers? Sessions 3 and 4: no feedback term, no hysteresis, so the model cannot represent a committed cell fate whatever its accuracy. Session 8: a curated graph inherits its database's ascertainment bias. Session 9, hardest: fitted to observation, asked about intervention.
+
+Three tests separate a working mechanistic component from a decorative one: ablate it at matched capacity over five seeds, check its fitted constants against measured ones, and score it on held-out perturbations rather than random cells, against the dumbest defensible baseline.
+
+## The same math, three biologies
+
+This term's picks, matched to the reading pair; this session's literature dates fastest in the course, so rotate all three every run.
+
+### Molecular genetics: predicting a perturbation you have not performed
+
+Train on single-cell transcriptomes from thousands of CRISPR perturbations, then predict the profile of a held-out one. Ahlmann-Eltze, Huber and Anders re-benchmarked the deep models against additive linear models and against the mean shift across training perturbations; the simple baselines matched or beat them. Tejada-Lapuerta and colleagues give the diagnosis: predicting an intervention is a causal question, and a model fitted to observational covariation has no route to one unless causal structure is built in.
+
+Mechanism would enter as a curated TF–target graph masking which latent factors may touch which genes. The ablation that settles it: swap in a degree-preserving randomised graph — same sparsity, same degrees, wrong edges — retrain, score on held-out perturbations. If the error does not move, the graph's biology was never used.
+
+### Protein biochemistry: structure-informed stability prediction
+
+Predict $\Delta\Delta G$ of folding for a point mutation. At 25 °C, $RT \approx 0.59\ \mathrm{kcal\,mol^{-1}}$ and the folded-to-unfolded ratio shifts by $e^{\Delta\Delta G/RT}$: a 1 kcal/mol error is five-fold in that ratio, an experimentally obvious miss.
+
+The prior is a physical energy function — packing, solvation, hydrogen bonds — with a learned residual on top, and it buys a constraint no sequence-only model gets free: antisymmetry, $\Delta\Delta G(\mathrm{A}\!\rightarrow\!\mathrm{B}) = -\Delta\Delta G(\mathrm{B}\!\rightarrow\!\mathrm{A})$. Predictors trained on databases dominated by destabilising mutations routinely fail it — feed them the reverse mutation and the prediction stays negative. That ablation is free and catches memorisation in an afternoon. Split by structural homology cluster, never by mutation.
+
+### RNA biology: kinetics versus sequence in splicing
+
+A sequence-only predictor learns where splice sites are. A kinetic model of co-transcriptional splicing predicts *when* they are used — a different observable. Pol II elongates at roughly 2 kb/min, so a 20 kb intron takes about 10 minutes to emerge while splicing commitment runs on the same order. Comparable timescales, session 2 in a new costume: isoform choice is set by their ratio, and a two-fold change in elongation rate can flip inclusion.
+
+The interpretable failure follows. A sequence-only model has no elongation term, so given a slow-Pol II mutant with sequence unchanged it must return the wild-type answer — you can name the experiment it will fail before running it. A hybrid feeding learned site strengths into a kinetic competition earns its mechanistic half only if perturbing elongation moves the prediction the right way.
+
+## Find the error
+
+What you get: one results table from a paper whose "mechanism-informed" network predicts transcriptional response to a drug over a time course. Its mechanistic component is a production–degradation ODE with learned degradation rates, imposed as a soft loss penalty of weight $\lambda = 10^{-4}$. The abstract credits the mechanism with the accuracy.
+
+Reported, on a random split of cells:
+
+| model | held-out $R^2$ |
+| --- | --- |
+| mechanism-informed hybrid | 0.81 |
+| same network, no mechanistic term | 0.80 |
+| linear baseline | 0.79 |
+| mechanistic ODE alone | 0.42 |
+
+The learned rates imply a median transcript half-life of 41 h; the measured median in this cell type is 6 h. Every drug and timepoint in the test set also appears in training.
+
+State in one sentence what the mechanistic component contributes, then name the experiment the authors needed and did not run.
+
+<details>
+<summary>After you have tried</summary>
+
+Nothing detectable. Three signs.
+
+**The ablation is in the table already, and it is negative.** Dropping the mechanistic term costs 0.01 in $R^2$, with no seed-to-seed spread reported — for a network this size that spread usually exceeds 0.01. Note the comparison the abstract avoided: 0.81 against a linear baseline's 0.79.
+
+**The mechanistic parameters are unphysical.** A 41 h median half-life against a measured 6 h is a seven-fold error in the quantity that sets response time (session 2). At $\lambda = 10^{-4}$ the penalty is a fraction of a percent of the loss, so those rates drift wherever the fit does not care — a mechanistic name on a free parameter.
+
+**The split cannot test what a prior is for.** Every drug and timepoint is seen in training, so all four models are interpolating and extrapolation — the advertised benefit — never goes on the stand.
+
+The ODE's solo 0.42 is no defence: a term can be individually informative and wholly redundant. The experiment they needed: retrain with the mechanistic parameters frozen at randomised values — same architecture, same capacity, five seeds — and score on a split holding out whole drugs and the final timepoint. If breaking the mechanism does not hurt the model, the mechanism was decoration. **A mechanistic component that cannot be broken was never load-bearing.**
+
+</details>
+
+## Before next session
+
+**Assignment.** Sketch the hybrid model of your own system — one page plus a diagram, four items. The observable, in units. What you would hard-code from mechanism, why you trust it, and which of the three entry points it is. What you would learn, and from how many independent samples. Then the ablation: what you would randomise or delete, which held-out split you would score it on, and what result would make you drop the mechanistic part. That last clause is the assignment — a hybrid you cannot imagine abandoning is one you have not tested. Attach the usual verification statement.
+
+**Reading.** Both required, both this term's picks; expect them swapped next term. Read Tejada-Lapuerta et al. (*Nature Genetics*, 2025) for the conditions a learned model must meet before its output deserves a causal reading, mapping each onto session 9. Read Ahlmann-Eltze, Huber & Anders (*Nature Methods*, 2025) for the baselines and the splits — note how simple the winning baseline is, and what that implies about what the deep models had learned. In that order, the second lands as the first paper's argument with numbers on it.
+
+**Notebook.** [The session notebook](/notebooks/s11.ipynb) has you build a small hybrid, run the seed-spread ablation this paper skipped, watch a mis-specified prior stay wrong as sample size grows, and test a predictor for antisymmetry.

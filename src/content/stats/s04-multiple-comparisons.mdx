@@ -1,0 +1,38 @@
+---
+number: 4
+title: "Multiple comparisons and false discovery"
+summary: "Where 0.05 came from and why it cannot survive 20,000 tests."
+minutes: 20
+---
+
+import Widget from '../../components/widgets/multiple-testing/Widget.astro';
+
+Fisher proposed $p < 0.05$ in 1925 as a working convention for agricultural field trials: one planned comparison, and a one-in-twenty chance of being fooled by noise when nothing is there. It was a judgement call for a single test, and he said so. The threshold survived. The "single planned comparison" part did not.
+
+## What $\alpha$ does when you multiply it
+
+$\alpha = 0.05$ is a false-positive *rate*: test a true null and you cross the threshold 5% of the time. For one test, a small risk. For an RNA-seq experiment testing 20,000 genes where the drug touches none of them, you expect $20{,}000 \times 0.05 = 1{,}000$ genes below 0.05 — a thousand hits, every one of them noise. At that scale, $p < 0.05$ is not evidence. It is bookkeeping.
+
+Watch it happen. In the demo below, most tests are true nulls and a small fraction carry real effects.
+
+<Widget />
+
+Drag the *Tests m* slider from 10 up to 2000 with the correction on *none*: the false-discovery count tracks $(m - m_1)\,\alpha$, growing with $m$ no matter how good your assay is. Now toggle the correction to *Bonferroni*: the ringed false positives vanish — and the miss count climbs, because real effects can no longer clear the bar. Switch to *BH*: most of the true effects come back, at the price of a hit list that is a few percent wrong. Hit *new draw* a few times to see which of this is luck and which is structure.
+
+## Two different promises
+
+**Bonferroni** controls the family-wise error rate (FWER): the probability of even *one* false positive among all $m$ tests stays below $\alpha$. The price of that promise is testing each hypothesis at $\alpha/m$. At $m = 20{,}000$ that is $2.5 \times 10^{-6}$ — safe, and brutal on real effects.
+
+**Benjamini–Hochberg** controls the false discovery rate (FDR): among the tests you *call* significant, the expected fraction that are false stays below $\alpha$. Procedure: sort the p-values ascending, find the largest rank $i$ with $p_{(i)} \le \frac{i}{m}\alpha$, and reject everything up to that rank. A weaker promise — it tolerates false positives, it just caps their share of your list.
+
+## Six p-values, by hand
+
+A qPCR panel: six cytokine genes, LPS plus drug versus LPS alone, three mice per group. Sorted p-values: 0.001, 0.008, 0.020, 0.041, 0.28, 0.61.
+
+*Uncorrected:* four genes below 0.05. *Bonferroni:* threshold $0.05/6 = 0.0083$; only 0.001 and 0.008 survive — two genes. *BH:* the rank thresholds $\frac{i}{6} \times 0.05$ are 0.0083, 0.0167, 0.025, 0.033, 0.042, 0.05. Compare: $0.001 \le 0.0083$ ✓, $0.008 \le 0.0167$ ✓, $0.020 \le 0.025$ ✓, $0.041 \le 0.033$ ✗. The largest passing rank is 3, so BH rejects the smallest three. Same data, three defensible answers — four, three, two — because three different questions were asked. Note gene four: $p = 0.041$ is "significant" alone and survives nothing once its five siblings are on the table.
+
+## Which promise you need
+
+Few confirmatory tests — three planned endpoints in the mouse experiment that decides whether the project continues — one false positive is expensive: control FWER. Screening — 20,000 genes to nominate 200 for follow-up you will validate anyway — a list that is 5% or even 10% wrong is a fair price for not missing the biology: control FDR. One quiet caveat: everything above trusts the p-values themselves — independent tests, a correct null distribution. In genome-scale data that trust is the weak joint, and session 8's checkpoint goes exactly there.
+
+**In your next experiment**, write down $m$ — the number of comparisons you will make — before collecting data, and name the promise: FWER for the confirmatory few, FDR for the screen. A p-value you did not plan belongs in the screening pile under FDR control, not in the abstract with an asterisk.

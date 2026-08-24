@@ -1,0 +1,43 @@
+---
+number: 2
+title: "Pseudoreplication"
+summary: "Technical replicates are not biological n, and treating them as n manufactures significance."
+minutes: 20
+---
+
+import Widget from '../../components/widgets/pseudoreplication/Widget.astro';
+
+You treat three mice with a drug, image 200 cells from each, and report $n = 600$ per group. The drug went into three mice. Your $n$ is 3.
+
+This is pseudoreplication: counting technical replicates as biological ones. It is the single most common statistical error in the building, and it does not make your analysis a little optimistic — it manufactures significance out of nothing.
+
+## The independent unit
+
+The rule: your $n$ is the number of units that were **independently subjected to the biology**. The animal that got the injection. The culture that got the transfection. The mouse, not the cell; the flask, not the well; the well, not the reading. Everything downstream of one independent unit — every cell, section, well, and technical repeat — is a repeated measurement of that one unit.
+
+Why it matters: cells from one mouse share that mouse's offset. Its genetics, its infection history, where its slide sat in the stainer. Measure 200 of its cells and you have measured that shared offset 200 times with slightly different noise on top. The t-test's denominator shrinks like $1/\sqrt{n}$, so pretending $n = 600$ divides your apparent uncertainty by $\sqrt{200} \approx 14$ relative to reality. The p-value follows.
+
+Watch it happen. In the demo below the true group difference is **zero** — both groups are drawn from the same mean.
+
+<Widget />
+
+Toggle the analysis between *cells as n* and *animals as n*: identical points, and the p-value collapses from "significant" to honest. Click *new dataset* a few times — cells-as-n keeps discovering effects that do not exist, far more often than the 5% a real test would allow. Now drag the between-animal $\sigma$ slider to 0: the two analyses finally agree, because with no animal-to-animal offset the cells really are independent. Your animals have never had $\sigma = 0$.
+
+## The worked example
+
+Nuclear intensity of a transcription factor, drug versus vehicle. Three mice per group, 200 cells per mouse, cell-to-cell SD 0.50 a.u. within each mouse. The six mouse means:
+
+- Drug: 1.42, 1.18, 1.25 — group mean 1.28
+- Vehicle: 1.10, 1.28, 1.02 — group mean 1.13
+
+**Cells as n.** A t-test on all 1200 cells: difference 0.15, $t \approx 5.0$, $df = 1198$, $p \approx 5 \times 10^{-7}$. Six asterisks' worth of certainty.
+
+**Animals as n.** A t-test on the six mouse means: same difference 0.15, but now the denominator carries the mouse-to-mouse scatter — look at the vehicle group, which spans 1.02 to 1.28 on its own. $t \approx 1.4$, $df = 4$, $p \approx 0.23$.
+
+Same experiment, same numbers: $p$ moved by six orders of magnitude. The 0.15 difference sits comfortably inside what one mouse differs from the next, and only the animal-level analysis can see that. The 200 cells per mouse were never useless — they nail down each mouse's mean — but they cannot tell you about mice you did not run.
+
+## The repair toolkit
+
+Two honest options. First, the paper-napkin fix: average to one number per independent unit and test those. Six mouse means, $n = 3$ per group. This is correct, simple, and what the widget's right-hand card does. Second, when units contribute unequal cell counts or you want the within-animal information used properly: a mixed-effects model with animal as a random effect — `lme4` in R, `mixedlm` in statsmodels. Both give the same verdict here; what neither will do is count 200 cells as 200 mice.
+
+**In your next experiment**, write the line "n = ___ (unit: ___)" in the figure legend *before you collect anything*, where the unit is the thing that independently received the treatment. If the number you wrote is 3, plan power for 3 — or add mice, not cells. Deciding the unit after seeing the data is how $n = 600$ happens.

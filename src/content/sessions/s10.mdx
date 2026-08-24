@@ -1,0 +1,95 @@
+---
+number: 10
+title: "What learned models give you, and what they do not"
+module: "Machine learning where it earns its place"
+status: ready
+stats_checkpoint: "Benchmark design and data leakage"
+concept_summary: "A learned model is trained to do one narrow task on one dataset; whether the claimed capability follows depends entirely on the benchmark, and a benchmark with a leaky split measures memorisation while reporting biology."
+biologies:
+  - field: "Protein biochemistry"
+    example: "Why protein language models and structure prediction earned trust: enormous training signal and a metric you cannot argue with"
+  - field: "Single-cell genomics"
+    example: "Single-cell foundation models and perturbation prediction, where deep models have not yet beaten linear baselines"
+  - field: "RNA biology"
+    example: "RNA structure prediction, where the accuracy gap against proteins exposes the recipe's missing ingredients"
+readings:
+  - title: "How to build the virtual cell with artificial intelligence: Priorities and opportunities"
+    authors: "Bunne et al."
+    year: 2024
+    journal: "Cell"
+    doi: "10.1016/j.cell.2024.11.015"
+    url: "https://doi.org/10.1016/j.cell.2024.11.015"
+    required: true
+  - title: "Leakage and the reproducibility crisis in machine-learning-based science"
+    authors: "Kapoor & Narayanan"
+    year: 2023
+    journal: "Patterns"
+    doi: "10.1016/j.patter.2023.100804"
+    url: "https://doi.org/10.1016/j.patter.2023.100804"
+    required: false
+verification_exercise: "A perturbation-prediction benchmark with a respectable score, described in full — design the data split that breaks it and name the leakage it exposes."
+assignment: "Pick one published benchmark near your own work and write down the split that would break it, and what leakage that split would expose."
+widgets: []
+notebook: "/notebooks/s10.ipynb"
+---
+
+Within a year, someone will show you a foundation-model prediction about your system — an in-silico knockdown screen, a predicted structure, a cell state your perturbation should produce — and ask what you think. Two questions settle it: what was the model trained to do, and what data split produced the score you are shown. Neither needs any machine learning to ask. Both regularly demolish the claim.
+
+## The concept
+
+Start with **embedding**, the word that does the most work and gets the least explanation. An embedding maps an object — a protein sequence, a cell's expression profile — to a list of a few hundred numbers: a point in a high-dimensional space, placed so that objects the training task treats as interchangeable land close together. It is a learned coordinate system, and the only similarity it encodes is the kind that task rewarded — not necessarily any biology you care about.
+
+What is a foundation model trained to do? Fill in blanks, at enormous scale. A protein language model sees hundreds of millions of natural sequences with residues masked out and learns to guess them from the rest; a single-cell foundation model does the same with masked genes across tens of millions of expression profiles. That is the entire trained-to-do list. The claimed-to-do list is long: predict structure, function, the response to a perturbation never seen, transfer across tissues and species. Every claim not on the first list is a hypothesis, and the only instrument that tests it is a benchmark: a dataset, a train/test split, a metric, baselines. A score is a claim about exactly that combination, nothing more.
+
+So to the field's flagship claim, perturbation-response prediction. A systematic comparison by Ahlmann-Eltze, Huber & Anders (Nature Methods, 2025 — next session's required reading) found that current deep models did not outperform simple linear baselines on unseen perturbations, and that predicting the mean response of the training perturbations is itself a strong baseline.
+
+Sit with that last clause. Predicting the same thing for every perturbation scores well because most perturbations trigger overlapping generic programmes — stress, growth arrest, the assay's fingerprint — and a correlation-across-genes metric is dominated by that shared component. A model that learned only "cells here mostly respond like this" posts a high score knowing nothing about any individual perturbation: dataset structure, presented as biology. Two cheap countermeasures: report the mean baseline, and score each perturbation's difference from the average response.
+
+The second failure channel is **leakage**, this session's stats checkpoint: the test set shares more with the training set than the claim allows — paralogs on both sides of the split, the same cell line, the same batch. The benchmark then measures retrieval of near-duplicates, and the score is real, reproducible, and about memorisation.
+
+## The same math, three biologies
+
+### Protein biochemistry: where the recipe worked
+
+Structure prediction is where learned models genuinely earned their place, and the reason is precise: two ingredients at full strength. Training signal — evolution has run the fold-or-die assay for billions of years, sequencing has banked hundreds of millions of its survivors, and on the order of $2\times10^{5}$ solved structures anchor them. And a metric you cannot argue with — predicted atom positions against a solved structure, scored blind at CASP on targets unpublished when the models trained, a split enforced by the calendar and immune to leakage by construction. Add per-residue confidence that flags disordered regions instead of bluffing through them, and you have the recipe. The lesson is not that networks understand proteins; it is that this task had more labels than any other in biology and an evaluation nobody could game.
+
+### Single-cell genomics: the open case
+
+Single-cell foundation models have the scale — tens of millions of cells — but look at the training signal: masked expression values from sparse noisy counting, in datasets whose strongest axes of variation are batch, protocol, and cell-type abundance. The claimed transfer is perturbation prediction, and there, per the comparison above, deep models have not yet beaten linear baselines. The case is open, not closed: that result concerns current models on current benchmarks, and the benchmarks are part of the problem — random splits by target gene, correlation metrics the mean saturates, mean baselines unreported. What would settle it is what settled proteins: splits as coarse as the claim, and a metric the dataset's shared structure cannot carry. Until then, treat a perturbation-prediction score with no mean baseline beside it as unread.
+
+### RNA biology: the gap is the lesson
+
+RNA structure prediction runs well behind proteins, and the gap is instructive: you can read the recipe off it ingredient by ingredient. Data — RNA-only entries are a few percent of the PDB, thousands of structures against proteins' hundreds of thousands. Evolutionary signal — far fewer characterised families, shallower alignments; covariation from compensatory base-pair changes is informative but thin exactly where you need it. Physics — folding depends on ions, ligands, and context, and many RNAs are conformationally heterogeneous, so the single "native structure" label that made the protein metric clean is, for part of the transcriptome, the wrong ontology altogether. Same architectures, same objective, missing ingredients, missing accuracy: the recipe does the work, not the network.
+
+## Find the error
+
+This week you break a benchmark instead of an analysis. First, a worked example of the move.
+
+**Worked example.** A model predicts enzyme function class from sequence. Benchmark: a database of annotated enzymes, split 80/20 at random, accuracy 92%. The break: enzyme databases are full of paralogs and orthologs at 60–95% sequence identity, and a random split puts one on each side. A nearest-neighbour lookup — copy the label of the most similar training sequence — scores nearly as well, so 92% measures retrieval, not understanding. The standard fix: cluster at 30–40% identity and split by cluster, so no test sequence has a close relative in training. Accuracies drop hard, and the drop is the honest number.
+
+Now yours:
+
+> A single-cell foundation model is fine-tuned on a Perturb-seq screen: 1,000 CRISPRi knockdowns in one cell line, profiled in three library batches. Split: 80/20 at random by target gene. Metric: correlation between predicted and observed mean expression change, averaged over held-out genes. Reported: $r = 0.74$, against $r = 0.41$ for an untrained model. The paper concludes that the model "predicts cellular responses to unseen genetic perturbations."
+
+Design the split — or the missing comparison — that breaks this benchmark, and name the leakage each exposes. There are at least three. Write them down before opening the resolution.
+
+<details>
+<summary>After you have tried</summary>
+
+**Break 1: the missing baseline.** Not a split, but the first check. The comparison is against an untrained model, not against predicting the training-mean response for every gene — and in this kind of data the mean baseline typically lands near the model's score. If it does, the headline number is dataset structure. Demand the mean baseline, and a delta metric: correlation after subtracting the training mean.
+
+**Break 2: split by gene family and complex.** Knocking down two paralogs, or two subunits of one complex, gives near-identical signatures. A random split by gene puts SMC1 in training, SMC3 in test, and calls SMC3 "unseen." Hold out entire families and complexes instead; if $r$ collapses, the model was matching test perturbations to near-duplicates — the worked example's leakage, one biology over.
+
+**Break 3: split by batch, then by cell line.** Three library batches puts batch fingerprints in every profile, and a random split lets the model learn them. Leave one batch out entirely; better, test in a second cell line. A model predicting biology transfers with modest loss; a model predicting the dataset does not transfer at all.
+
+The general rule: **the split must be at least as coarse as the claim.** "Unseen perturbation" requires that nothing making two perturbations near-duplicates — family, complex, batch, cell line — straddles the split. Split-by-gene-family and split-by-batch are the two tools you will reuse for the rest of your career.
+
+</details>
+
+## Before next session
+
+**Assignment.** Pick one published benchmark near your own work — structure, function, expression, imaging, anything with a train/test split and a leaderboard number. In half a page: the split it uses, the split that would break it, and the leakage that break exposes. Nothing needs to run; the design is the deliverable. Attach the usual three-sentence verification statement: what you checked, how, and what would have told you your breaking split was itself wrong.
+
+**Notebook.** [The session notebook](/notebooks/s10.ipynb) builds each failure in miniature: a mean baseline posting $r \approx 0.9$ while knowing nothing, the delta metric that exposes it, paralog leakage inflating a classifier, and leave-one-batch-out doing its job.
+
+**Reading.** Bunne et al., "How to build the virtual cell with artificial intelligence" (Cell, 2024) — required. Read it with this session's two questions open: for each projected capability, ask what a model would be trained to do and what benchmark could honestly test the claim, then mark where the paper says so. Optional: Kapoor & Narayanan (Patterns, 2023), a field-by-field census of leakage whose taxonomy turns this checkpoint into a checklist. Next session assigns the Ahlmann-Eltze, Huber & Anders comparison, and asks what mechanistic structure can add to learned models.

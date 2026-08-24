@@ -34,25 +34,25 @@ A model is a compression. You keep the two or three features you believe carry t
 
 A compression serves one of three purposes, and confusing them is the most common modelling error in the literature.
 
-**Prediction.** You want the right output for inputs you have not tried. The internals can be a black box. AlphaFold predicts structures while saying nothing about folding pathways, and that is fine, because prediction was the job.
+**Prediction.** You want the right output for inputs you have not tried. The internals can be a black box. AlphaFold predicts structures while saying nothing about folding pathways, and that is fine: prediction was the job.
 
 **Explanation.** You want to know why. Now the internal structure is the entire point, and a model that fits beautifully for the wrong reason is worse than useless: the fit gets mistaken for understanding.
 
 **Design.** You want to change the system and know in advance what will happen. This is the harshest purpose: the model must hold outside the regime it was fitted in, because leaving that regime is the point.
 
-A model that predicts well and explains nothing is fine, if prediction is what you wanted. Trouble starts when a model built for one purpose gets quietly used for another: a fitted curve treated as mechanism, a mechanistic cartoon trusted to extrapolate.
+A model that predicts well and explains nothing is fine, if prediction is what you wanted. Trouble starts when a model built for one purpose is quietly used for another: a fitted curve treated as mechanism, a cartoon trusted to extrapolate.
 
 Two habits come before any model. Order-of-magnitude estimation: get the number to within a factor of ten from things you already know, before you measure and before you believe anyone else's measurement. Dimensional analysis: the units on both sides of a claim must match. It sounds trivial. It is the fastest error detector in quantitative biology, and it needs no knowledge of the system — a rate constant with impossible units is wrong before you have read past the abstract.
 
-Both habits run on known numbers, which have a home: BioNumbers (bionumbers.hms.harvard.edu), a curated database of measured biological quantities, each with a source and a stable ID. Cite the ID. These notes do.
+Known numbers have a home: BioNumbers (bionumbers.hms.harvard.edu), a curated database of measured biological quantities, each with a source and a stable ID. Cite the ID. These notes do.
 
 ## The same math, three biologies
 
-The move is identical each time: write the target as a product of numbers you know, carry the units through every step, and round hard.
+The move is identical each time: write the target as a product of numbers you know, carry the units through, and round hard.
 
 ### Gene regulation: a repressor finds its operator
 
-One repressor molecule; one site of ~20 bp somewhere on the chromosome; a cell volume of about 1 µm³ (BNID 100004). How long does three-dimensional diffusion take to bring them together?
+One repressor molecule; one ~20 bp site on the chromosome; a cell volume of about 1 µm³ (BNID 100004). How long until three-dimensional diffusion brings them together?
 
 For a diffusing molecule and a small target of radius $a$, the capture rate is $k = 4\pi D a$ — Smoluchowski's result. With one searcher and one target in volume $V$, the mean search time is
 
@@ -60,46 +60,46 @@ $$
 t \approx \frac{V}{4\pi D a}.
 $$
 
-$D$ is the searcher's diffusion coefficient: GFP manages about 7.7 µm² s⁻¹ in *E. coli* cytoplasm (BNID 100193), and a transcription factor, slowed by transient nonspecific sticking to DNA, is nearer 3 µm² s⁻¹. The target radius $a$ is about 1 nm. Put the numbers in:
+$D$ is the searcher's diffusion coefficient: GFP manages about 7.7 µm² s⁻¹ in *E. coli* cytoplasm (BNID 100193); a transcription factor, slowed by transient nonspecific sticking to DNA, is nearer 3 µm² s⁻¹. Take the target radius $a$ at 1 nm:
 
 $$
 t \approx \frac{1\ \mathrm{\mu m^3}}{4\pi \times 3\ \mathrm{\mu m^2\,s^{-1}} \times 10^{-3}\ \mathrm{\mu m}} \approx 30\ \mathrm{s}.
 $$
 
-Half a minute for a single copy; ten copies bring it to seconds. One conversion to bank: a single molecule per *E. coli* volume is about 2 nM — copy numbers and concentrations are the same currency. In molar units this ceiling is $4\pi D a \approx 2\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$, yet the lac repressor's measured in vitro association rate runs near $10^{10}\ \mathrm{M^{-1}\,s^{-1}}$ — hundreds of times faster than pure 3D diffusion permits. The discrepancy is a discovery, not an error: the repressor slides along nonspecific DNA, and this estimate is what exposed the missing mechanism. A model doing explanation.
+Half a minute for one copy; ten copies bring it to seconds. Bank the conversion: one molecule per *E. coli* volume is about 2 nM — copy numbers and concentrations are the same currency. In molar units this ceiling is $4\pi D a \approx 2\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$, yet the lac repressor's measured in vitro association rate runs near $10^{10}\ \mathrm{M^{-1}\,s^{-1}}$ — hundreds of times faster than pure 3D diffusion permits. The discrepancy is a discovery, not an error: the repressor slides along nonspecific DNA, and this estimate is what exposed the missing mechanism. A model doing explanation.
 
 ### RNA biology: copies of one transcript in one cell
 
-Start from mass. A mammalian cell carries roughly 10–20 pg of total RNA, and only 3–5% of that is mRNA; the rest is overwhelmingly rRNA and tRNA. Call it 0.5 pg of mRNA. An average transcript is ~2,000 nucleotides at ~330 Da each: about $7\times10^{5}$ Da, or $1.1\times10^{-18}$ g per molecule. Divide: about $4\times10^{5}$ mRNA molecules in the cell. Direct measurement lands in the same decade — around $2\times10^{5}$ per mouse fibroblast (BNID 106869).
+Start from mass. A mammalian cell carries roughly 10–20 pg of total RNA; only 3–5% is mRNA — the rest is overwhelmingly rRNA and tRNA. Call it 0.5 pg. An average transcript, ~2,000 nucleotides at ~330 Da each, weighs about $7\times10^{5}$ Da, or $1.1\times10^{-18}$ g. Divide: about $4\times10^{5}$ mRNA molecules in the cell. Direct measurement lands in the same decade — around $2\times10^{5}$ per typical mammalian cell (BNID 109916).
 
-Now spread that over the ~10,000 genes a given cell type expresses: a mean of 20–40 copies per gene. The distribution is savagely skewed — a few hundred genes own most of the molecules — so the median gene sits at roughly 10–20 copies. If your gene is typical, its "expression level" is a couple of dozen molecules.
+Now spread that over the ~10,000 genes a given cell type expresses: a mean of 20–40 copies per gene. The distribution is savagely skewed — a few hundred genes own most of the molecules — so the median gene sits at roughly 10–20 copies. A typical "expression level" is a couple of dozen molecules.
 
-Everything downstream follows. Single-molecule FISH can literally count your transcript. A scRNA-seq protocol capturing ~10% of molecules will report your gene as 0–3 counts per cell, and the zeros are sampling, not silencing. This estimate does design work: it tells you which measurements are feasible before you run them.
+Single-molecule FISH can literally count your transcript. A scRNA-seq protocol capturing ~10% of molecules will report your gene as 0–3 counts per cell, and the zeros are sampling, not silencing. This estimate does design work: it tells you which measurements are feasible before you run them.
 
 ### Protein biochemistry: the ATP price of one protein
 
 Polymerisation first. Charging a tRNA converts ATP to AMP — two high-energy phosphate bonds. EF-Tu delivery to the ribosome costs one GTP; EF-G translocation another. Call it four ATP equivalents per peptide bond. An average protein is ~400 residues, so about 1,600 ATP just to string it together — before folding, before quality control, before the amino acids themselves. If the cell also builds its monomers from glucose, add 10–70 ATP per residue depending on the amino acid, and the total climbs to around $10^{4}$ ATP per protein.
 
-Scale it up. An *E. coli* cell holds ~0.15 pg of protein; at ~33 kDa for a typical 300-residue bacterial protein that is about $3\times10^{6}$ molecules, so one division's worth of polymerisation alone costs a few $10^{9}$ ATP — the dominant line in the cell's construction budget. This is why fast-growing bacteria are up to one-third ribosome by dry mass, and why "just overexpress it" is a physiological intervention: an induced protein at a few percent of total protein is a measurable growth cost. Design again — this time as a constraint.
+Scale it up. An *E. coli* cell holds ~0.15 pg of protein — about $3\times10^{6}$ molecules at ~33 kDa for a typical 300-residue bacterial protein — so one division's worth of polymerisation costs a few $10^{9}$ ATP, the dominant line in the cell's construction budget. Hence fast-growing bacteria run up to one-third ribosome by dry mass, and "just overexpress it" is a physiological intervention: an induced protein at a few percent of total protein is a measurable growth cost. Design again — as a constraint.
 
 Three fields, one method. Each estimate served a distinct purpose: the first explained a mechanism, the other two set the boundaries of what an experiment can be.
 
 ## Find the error
 
-Every session hands you one analysis that is wrong, presented as if it were right. Your job: find the flaw. This one is two sentences long. A preprint reports:
+Every session hands you one analysis that is wrong, presented as if it were right. This one is two sentences. A preprint reports:
 
 > The repressor associates with its operator with a rate constant $k_{\mathrm{on}} = 2\times10^{7}\ \mathrm{M\cdot s}$. At the measured nuclear repressor concentration of 20 nM, a vacated operator is therefore reoccupied within about 2.5 µs — orders of magnitude faster than transcription initiation, ruling out leaky expression between binding events.
 
-Everything you need is in those two sentences and this session. State the problem in one sentence, with units, before opening the resolution.
+Everything you need is in those two sentences. State the problem in one sentence, with units, before opening the resolution.
 
 <details>
 <summary>After you have tried</summary>
 
-Write the rate law. For a bimolecular association $A + B \rightarrow AB$, the rate is $k_{\mathrm{on}}[A][B]$ and must come out in $\mathrm{M\,s^{-1}}$, so $k_{\mathrm{on}}$ must carry $\mathrm{M^{-1}\,s^{-1}}$. The quoted $\mathrm{M\cdot s}$ is not a forgivable typo: no bimolecular rate constant can have those units, so the claim is broken before any biology enters.
+Write the rate law. For a bimolecular association $A + B \rightarrow AB$, the rate is $k_{\mathrm{on}}[A][B]$ and must come out in $\mathrm{M\,s^{-1}}$, so $k_{\mathrm{on}}$ must carry $\mathrm{M^{-1}\,s^{-1}}$. The quoted $\mathrm{M\cdot s}$ cannot be a rate constant for any bimolecular step: the claim is broken before any biology enters.
 
-Assume the intended units were $\mathrm{M^{-1}\,s^{-1}}$ and redo the timescale. The mean time to reoccupy a free operator is $t = 1/(k_{\mathrm{on}}\,c)$ with $c = 20\ \mathrm{nM} = 2\times10^{-8}\ \mathrm{M}$, which gives $t = 2.5\ \mathrm{s}$ — not 2.5 µs. The preprint is off by $10^{6}$, the signature of a metric-prefix slip: plug in 20 mM instead of 20 nM and you reproduce their number exactly.
+Assume the intended units were $\mathrm{M^{-1}\,s^{-1}}$ and redo the timescale. The mean time to reoccupy a free operator is $t = 1/(k_{\mathrm{on}}\,c)$ with $c = 20\ \mathrm{nM} = 2\times10^{-8}\ \mathrm{M}$: that gives 2.5 s, not 2.5 µs. Off by $10^{6}$ — the signature of a metric-prefix slip: plug in 20 mM instead of 20 nM and you reproduce their number exactly.
 
-So the conclusion inverts. RNA polymerase can initiate on a free promoter within about a second; a rebinding time of 2.5 s means transcripts do escape, and leaky expression is expected — which is what the lac operon actually shows. The units check took thirty seconds and needed no expertise in the system. That is why it comes first, every time.
+So the conclusion inverts: RNA polymerase can initiate on a free promoter within about a second, so transcripts do escape and leaky expression is expected — which is what the lac operon shows. The units check took thirty seconds and needed no expertise. That is why it comes first, every time.
 
 </details>
 
@@ -107,8 +107,8 @@ So the conclusion inverts. RNA polymerase can initiate on a free promoter within
 
 **Assignment.** Pick one number central to your own project: a concentration, a copy number, a rate, a timescale, an energetic cost. Estimate it from first principles on paper, as above, stating every assumption. Then find a measured value — BioNumbers first, primary literature second. Write one page on the discrepancy: your estimate, the measurement, and where the gap comes from. A tenfold gap with a diagnosed cause is worth more than agreement you cannot explain.
 
-Attach a verification statement — three sentences: what you checked, how you checked it, and what would have told you your answer was wrong. Every piece of work in this course carries one. Use whatever AI tools you like for arithmetic, plotting, and prose; the assumptions and the checks must be yours, because those are the only parts that will be discussed.
+Attach a verification statement — three sentences: what you checked, how you checked it, and what would have told you your answer was wrong. Every piece of work in this course carries one. Use whatever AI tools you like for arithmetic, plotting, and prose; the assumptions and the checks must be yours — those are the only parts that get discussed.
 
-**Notebook.** [The session notebook](/notebooks/s01.ipynb) redoes all three estimates in code and pushes each one further: search time against copy number, mean against median transcript counts, and the ATP burden of overexpression.
+**Notebook.** [The session notebook](/notebooks/s01.ipynb) pushes each estimate further in code: search time against copy number, mean against median transcript counts, the ATP burden of overexpression.
 
-**Reading.** Phillips & Milo, "A feeling for the numbers in biology" (PNAS, 2009) — required. Read it for the method, not the values: watch how every claim reduces to a product of a few measured numbers, and mark the numbers you could not have supplied yourself. Those are your BioNumbers homework.
+**Reading.** Phillips & Milo, "A feeling for the numbers in biology" (PNAS, 2009) — required. Read it for the method, not the values: watch how every claim reduces to a product of a few measured numbers, and mark the ones you could not have supplied yourself — those are your BioNumbers homework.

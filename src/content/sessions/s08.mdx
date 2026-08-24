@@ -1,0 +1,111 @@
+---
+number: 8
+title: "Networks, and what topology does not tell you"
+module: "Networks and inference"
+status: ready
+stats_checkpoint: "Multiple testing in the omics regime"
+concept_summary: "Degree distributions, hubs, modules, and motifs give you a working vocabulary for network data — and the scale-free dispute shows that every topology claim is a statistical claim whose answer can flip with the definition and the fitting procedure."
+biologies:
+  - field: "Protein biochemistry"
+    example: "PPI networks and ascertainment bias: studied proteins have more edges"
+  - field: "Gene regulation"
+    example: "Transcriptional networks: out-degree and in-degree are different distributions"
+  - field: "RNA biology"
+    example: "CLIP interaction maps: expression-dependent coverage manufactures hubs"
+readings:
+  - title: "Network biology: understanding the cell's functional organization"
+    authors: "Barabási & Oltvai"
+    year: 2004
+    journal: "Nature Reviews Genetics"
+    doi: "10.1038/nrg1272"
+    url: "https://doi.org/10.1038/nrg1272"
+    required: true
+  - title: "Scale-free networks are rare"
+    authors: "Broido & Clauset"
+    year: 2019
+    journal: "Nature Communications"
+    doi: "10.1038/s41467-019-08746-5"
+    url: "https://doi.org/10.1038/s41467-019-08746-5"
+    required: true
+verification_exercise: "An interactome degree distribution declared scale-free on the strength of a straight line drawn by eye on log-log axes, with R² = 0.98 quoted as proof."
+assignment: "Take one network-level claim in your field — hubs are essential, the network is modular, this motif is enriched — and write half a page stating the null model it would need to survive, including how the edges were measured."
+widgets: [multiple-testing]
+notebook: "/notebooks/s08.ipynb"
+---
+
+import Widget from '../../components/widgets/multiple-testing/Widget.astro';
+
+Sooner or later every omics dataset becomes a network: pull-downs an interactome, ChIP peaks a regulatory network, CLIP peaks an RNA–protein map. The pictures arrive with claims attached — this protein is a hub, the network is scale-free, this module is enriched. This session gives you the vocabulary to read those claims, and one famous case study in how a claim dissolves and re-forms with the definition and the fit.
+
+## The concept
+
+A network is nodes and edges. Four more terms cover everything this course needs; no spectral methods.
+
+**Degree and degree distribution.** A node's degree $k$ is its number of edges; the degree distribution $P(k)$ is the fraction of nodes with degree $k$. In nearly every biological network it is broad: most nodes hold a few edges, a few hold hundreds.
+
+**Hubs.** The nodes in that high tail. No agreed threshold says where "hub" begins.
+
+**Modularity.** Modules are sets of nodes with more edges inside than leaving, and every modularity score compares the observed within-module edges against a degree-matched randomized network. The null model sits inside the definition.
+
+**Motif enrichment.** Session 5's definition, unchanged: a subgraph occurring more often than degree-preserving randomization predicts. Again the null *is* the definition.
+
+Past "degree", every term on that list is a comparison against chance — every topology claim is a statistical claim, every comparison a test, and you never run just one. A routine network paper cuts the graph into thirty modules and tests each against a few thousand annotation terms: a hundred thousand tests before lunch. At $\alpha = 0.05$, five thousand "discoveries" arrive on pure noise. That is the omics regime of today's checkpoint — run it yourself:
+
+<Widget />
+
+Now the case study — the most cited topology claim in biology. A network is **scale-free** when its degree distribution follows a power law,
+
+$$
+P(k) \propto k^{-\gamma},
+$$
+
+where $k$ is degree and $\gamma$ is the exponent, typically claimed between 2 and 3. In words: double the degree and the number of such nodes falls four- to eight-fold ($2^{\gamma}$) — but never hits a wall. No characteristic scale; huge hubs are merely rare. Barabási and Oltvai's 2004 review — your first reading — made this the organizing principle of network biology, with a mechanism attached (preferential attachment: the connected get more connected) and consequences attached to the mechanism: robustness to random node loss, fragility to hub removal, hub essentiality.
+
+Fifteen years later, Broido and Clauset — your second reading — wrote down a strict statistical definition, fitted nearly a thousand real networks by maximum likelihood, and found strongly scale-free structure rare: a log-normal usually fit as well or better, and biological networks came out among the *least* scale-free.
+
+The wrong lesson is "scale-free is dead." What actually happened is a definitional dispute, and it has not resolved. Holme's commentary in the same journal that year — "Rare and everywhere" — argues both camps are right about different questions. Voitalov and colleagues, also in 2019, define power laws as statisticians do — regularly varying, with room for deviations at low $k$ — and many of the same networks come back scale-free. Nobody's arithmetic is wrong. "Scale-free" is not one hypothesis but a family of them, and real data sit in the gaps between.
+
+Two durable lessons. First: when a conclusion flips with the definition and the fitting procedure, the fight is about words — state which definition your claim needs. Second, notice what does *not* flip: the distributions are heavy-tailed and hub-dominated under every party's analysis, and the consequences you care about — hubs carrying a disproportionate share of edges, random deletion differing from hub deletion — follow from that heterogeneity, not the exact power-law form. A conclusion needing only "heavy-tailed" is safe anywhere on the map. One needing $\gamma = 2.2$ has signed up for the full statistical apparatus, and eyeballing is not on the menu.
+
+## The same math, three biologies
+
+The formalism is the same graph throughout; what differs is how edges got into it, and each measurement leaves its fingerprint on the topology.
+
+### Protein biochemistry: interactomes and the sociology of edges
+
+In a literature-curated PPI network, an edge exists because somebody did an experiment — and effort is anything but uniform. Degree correlates with publication count: p53, with tens of thousands of papers, reports hundreds of partners; an equally sticky unstudied protein reports two. This is **ascertainment bias**, and it manufactures hubs out of famous proteins. The check is a systematic screen: yeast two-hybrid tests every pair with the same effort, and yields different degree distributions — and different hub lists — than curated maps. Before believing "hubs are essential", ask whether the hub list survives when every protein is assayed equally; the tail of a partial, unevenly sampled interactome is not automatically a property of the cell.
+
+### Gene regulation: two distributions, not one
+
+A transcriptional regulatory network is directed — edges run TF → target — so every node has an in-degree and an out-degree, and they behave differently. Out-degree is savagely broad: in *E. coli*, a handful of global regulators, CRP among them, account for a large share of all regulatory edges. In-degree is narrow: a typical gene is bound by a few factors. "The regulatory network is scale-free" quietly averages two incompatible objects. The edges move, too: relax the peak-calling threshold and a hub's out-degree doubles, and a tail that moves with an analysis parameter cannot support claims about its exact shape. Finally, a ChIP edge is binding, not regulation; whether it *does* anything takes a perturbation — session 9's entire subject.
+
+### RNA biology: CLIP coverage follows expression
+
+A CLIP experiment maps where one RNA-binding protein crosslinks across the transcriptome, and its raw currency — sequencing reads — scales with transcript abundance. Highly expressed transcripts yield crosslink peaks for almost any RBP; stack a hundred RBP maps into one network and the same abundant housekeeping transcripts appear as hubs "bound" by dozens of proteins. That degree distribution is the expression distribution wearing a network costume. The corrective is session 5's move again: call peaks against an expression-matched background, so "bound more than expected" means more than expected *given expression*. A target list that survives the matching is a finding; one that does not is a coverage artefact.
+
+## Find the error
+
+A manuscript figure shows the degree distribution of a new interactome on log–log axes, a straight line through the points, and this caption:
+
+> The degree distribution follows a power law ($R^2 = 0.98$, $\gamma = 2.1$). The network is therefore scale-free, consistent with growth by preferential attachment.
+
+Say what is specifically wrong with the fit — not "correlation is not causation" — before opening the resolution.
+
+<details>
+<summary>After you have tried</summary>
+
+A straight line on log–log axes with an $R^2$ is not a fit of a power law. It is a least-squares line through the logarithm of a histogram, and Clauset, Shalizi and Newman showed in 2009 why each part fails. The logged bin counts break the assumptions least squares makes, so the slope is a biased estimate of $\gamma$; and $R^2$ is no goodness-of-fit test here, because many heavy-tailed distributions look straight on log–log axes. The session notebook has you generate log-normal data — no power law anywhere in it — and pull $R^2 > 0.97$ from exactly this procedure. The quoted number measures "decreasing and roughly straight" — almost nothing.
+
+A real fit has four parts: estimate $\gamma$ by maximum likelihood; estimate where the tail begins ($k_{\min}$) rather than assuming the power law covers all the data; compute a goodness-of-fit p-value against synthetic datasets drawn from the fitted model; then — the step that changes conclusions — compare against alternatives, log-normal above all, by likelihood ratio. On biological networks that last step is where the power law typically loses or ties: Broido and Clauset's result in one sentence.
+
+So the caption's second sentence collapses with its first: "consistent with preferential attachment" was riding entirely on the exponent. What the figure genuinely supports is "the degree distribution is heavy-tailed; a few proteins hold a large share of edges" — which, this session's refrain, is usually all the biology needed.
+
+</details>
+
+## Before next session
+
+**Assignment.** Take one network-level claim in your own field — hubs are essential, the network is modular, the motif is enriched — and write half a page stating the null model it needs to survive. Name how the edges were measured, what bias that measurement carries (ascertainment, threshold choice, expression-dependent coverage), and what a randomization must preserve for the comparison to count. You need not run it; specify it precisely enough that someone else could. Attach a verification statement — by now you know the three sentences.
+
+**Notebook.** [The session notebook](/notebooks/s08.ipynb) has you break the eyeball fit, fit and test a power law properly by maximum likelihood, and grow a spectacular tail from an ordinary network by ascertainment bias alone.
+
+**Reading.** Read the two required papers against each other; the pairing is the lesson. Barabási & Oltvai (2004) first, marking which conclusions rest on the exact power law and which only on heavy tails. Then Broido & Clauset (2019) for what a strict definition did to a thousand real networks — read for the method, not just the verdict. For where the dispute stands, Holme's 2019 commentary "Rare and everywhere" is fifteen minutes well spent.
