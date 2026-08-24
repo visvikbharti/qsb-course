@@ -18,7 +18,7 @@ Now look at the histogram. Sixty percent of cells sit near 0.10: pathway off. Fo
 Unimodal case now. You measure fold-induction of a target gene in $n = 16$ mice: mean $2.00$, standard deviation $s = 0.40$. Three legitimate bars on the same column:
 
 - **SD**: $2.00 \pm 0.40$. Describes the spread of the data — a typical mouse lands in $[1.60, 2.40]$. Does not shrink as $n$ grows.
-- **SEM**: $s/\sqrt{n} = 0.40/4 = 0.10$. The uncertainty of the mean itself. Shrinks like $\sqrt{n}$.
+- **SEM**: $s/\sqrt{n} = 0.40/4 = 0.10$. The uncertainty of the mean itself. Shrinks like $1/\sqrt{n}$.
 - **95% CI**: $\pm\, t_{0.025,15} \times \mathrm{SEM} = 2.13 \times 0.10 = \pm 0.21$, so $[1.79, 2.21]$. The range of plausible true means.
 
 Identical data; bar widths 0.80, 0.20, and 0.43. SEM is the narrowest, which is exactly why it decorates so many figures — and it answers a question about your mean, not about mice. If the claim is "induction varies a lot between animals," show SD. If the claim is "the mean induction is about two-fold," show the 95% CI. SEM is almost never the bar that matches a biological claim; it is an intermediate quantity that escaped into figure legends.

@@ -17,6 +17,20 @@ const sessions = defineCollection({
     biologies: z
       .array(z.object({ field: z.string(), example: z.string() }))
       .min(1),
+    // Prework: what to read/watch before the session. Alon chapters are
+    // required; MIT 8.591J lectures are optional depth. Sessions with no
+    // suitable source simply leave this empty.
+    prework: z
+      .array(
+        z.object({
+          source: z.string(), // e.g. "Alon 2nd ed." or "MIT 8.591J"
+          locator: z.string(), // e.g. "Chapter 2" or a lecture title
+          url: z.string().url().optional(),
+          minutes: z.number().int().optional(),
+          required: z.boolean().default(false),
+        }),
+      )
+      .default([]),
     readings: z
       .array(
         z.object({

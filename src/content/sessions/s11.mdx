@@ -39,7 +39,7 @@ You have a mechanistic model that fits four timepoints with three rate constants
 
 A learned model searches a huge space of functions for one mapping input to output. The data are finite, so the gap gets filled by whatever assumptions the architecture carries. A mechanistic term deletes most of that space before training — that is all a prior is.
 
-Three things it buys. **Data efficiency:** a two-parameter production–degradation model is pinned by five well-placed timepoints; learning the same curve from scratch takes hundreds. **Extrapolation:** inside the training cloud any flexible model interpolates fine; outside it — a dose you never gave, a double knockout you never made — structure is the only thing carrying you, and that is the regime almost no benchmark tests. **Interpretable failure:** a broken mechanistic model names its break — a fitted degradation rate of 40 h against a measured 6 h. A black box just hands you a wrong number.
+Three things it buys. **Data efficiency:** a two-parameter production–degradation model is pinned by five well-placed timepoints; learning the same curve from scratch takes hundreds. **Extrapolation:** inside the training cloud any flexible model interpolates fine; outside it — a dose you never gave, a double knockout you never made — structure is the only thing carrying you, and almost no benchmark tests it. **Interpretable failure:** a broken mechanistic model names its break — a fitted half-life of 40 h against a measured 6 h. A black box just hands you a wrong number.
 
 One thing you pay, and it is not small. A wrong prior is bias, and bias does not shrink with sample size: variance falls roughly as $1/n$, but a mis-specified mechanistic term is wrong at every $n$. Mechanism is a bet that yours holds where you use it.
 
@@ -57,6 +57,8 @@ Your critique toolkit is already built. Session 2: does the response time track 
 
 Three tests separate a working mechanistic component from a decorative one: ablate it at matched capacity over five seeds, check its fitted constants against measured ones, and score it on held-out perturbations rather than random cells, against the dumbest defensible baseline.
 
+Both required papers point the same way, and it is where hybrids are heading: structure the network cannot violate, built into the architecture rather than penalised in the loss, and scored outside the training cloud.
+
 ## The same math, three biologies
 
 This term's picks, matched to the reading pair; this session's literature dates fastest in the course, so rotate all three every run.
@@ -71,7 +73,7 @@ Mechanism would enter as a curated TF–target graph masking which latent factor
 
 Predict $\Delta\Delta G$ of folding for a point mutation. At 25 °C, $RT \approx 0.59\ \mathrm{kcal\,mol^{-1}}$ and the folded-to-unfolded ratio shifts by $e^{\Delta\Delta G/RT}$: a 1 kcal/mol error is five-fold in that ratio, an experimentally obvious miss.
 
-The prior is a physical energy function — packing, solvation, hydrogen bonds — with a learned residual on top, and it buys a constraint no sequence-only model gets free: antisymmetry, $\Delta\Delta G(\mathrm{A}\!\rightarrow\!\mathrm{B}) = -\Delta\Delta G(\mathrm{B}\!\rightarrow\!\mathrm{A})$. Predictors trained on databases dominated by destabilising mutations routinely fail it — feed them the reverse mutation and the prediction stays negative. That ablation is free and catches memorisation in an afternoon. Split by structural homology cluster, never by mutation.
+The prior is a physical energy function — packing, solvation, hydrogen bonds — with a learned residual, and it buys a constraint no sequence-only model gets free: antisymmetry, $\Delta\Delta G(\mathrm{A}\!\rightarrow\!\mathrm{B}) = -\Delta\Delta G(\mathrm{B}\!\rightarrow\!\mathrm{A})$. Predictors trained on databases dominated by destabilising mutations routinely fail it — feed them the reverse mutation and the prediction stays negative. That ablation is free and catches memorisation in an afternoon. Split by structural homology cluster, never by mutation.
 
 ### RNA biology: kinetics versus sequence in splicing
 
@@ -103,7 +105,7 @@ Nothing detectable. Three signs.
 
 **The ablation is in the table already, and it is negative.** Dropping the mechanistic term costs 0.01 in $R^2$, with no seed-to-seed spread reported — for a network this size that spread usually exceeds 0.01. Note the comparison the abstract avoided: 0.81 against a linear baseline's 0.79.
 
-**The mechanistic parameters are unphysical.** A 41 h median half-life against a measured 6 h is a seven-fold error in the quantity that sets response time (session 2). At $\lambda = 10^{-4}$ the penalty is a fraction of a percent of the loss, so those rates drift wherever the fit does not care — a mechanistic name on a free parameter.
+**The mechanistic parameters are unphysical.** A 41 h median half-life against a measured 6 h is a 6.8-fold error in the quantity that sets response time (session 2). At $\lambda = 10^{-4}$ the penalty is a fraction of a percent of the loss, so those rates drift wherever the fit does not care — a mechanistic name on a free parameter.
 
 **The split cannot test what a prior is for.** Every drug and timepoint is seen in training, so all four models are interpolating and extrapolation — the advertised benefit — never goes on the stand.
 
@@ -115,6 +117,6 @@ The ODE's solo 0.42 is no defence: a term can be individually informative and wh
 
 **Assignment.** Sketch the hybrid model of your own system — one page plus a diagram, four items. The observable, in units. What you would hard-code from mechanism, why you trust it, and which of the three entry points it is. What you would learn, and from how many independent samples. Then the ablation: what you would randomise or delete, which held-out split you would score it on, and what result would make you drop the mechanistic part. That last clause is the assignment — a hybrid you cannot imagine abandoning is one you have not tested. Attach the usual verification statement.
 
-**Reading.** Both required, both this term's picks; expect them swapped next term. Read Tejada-Lapuerta et al. (*Nature Genetics*, 2025) for the conditions a learned model must meet before its output deserves a causal reading, mapping each onto session 9. Read Ahlmann-Eltze, Huber & Anders (*Nature Methods*, 2025) for the baselines and the splits — note how simple the winning baseline is, and what that implies about what the deep models had learned. In that order, the second lands as the first paper's argument with numbers on it.
+**Reading.** Both required, both this term's picks; expect them swapped next term. Read Tejada-Lapuerta et al. (*Nature Genetics*, 2025) for the conditions a learned model must meet before its output deserves a causal reading, mapping each onto session 9. Read Ahlmann-Eltze, Huber & Anders (*Nature Methods*, 2025) for the baselines and the splits — note how simple the winning baseline is, and what that implies about the deep models. In that order, the second lands as the first paper's argument with numbers on it.
 
 **Notebook.** [The session notebook](/notebooks/s11.ipynb) has you build a small hybrid, run the seed-spread ablation this paper skipped, watch a mis-specified prior stay wrong as sample size grows, and test a predictor for antisymmetry.

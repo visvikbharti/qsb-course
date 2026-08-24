@@ -27,7 +27,7 @@ Read it for how a one-equation prediction — autorepression speeds response —
 Read it for the construction: two mutually repressing genes are enough to build a heritable switch, and the paper shows exactly which parameter regime works.
 
 **Optional.** Ozbudak, Thattai, Lim, Shraiman & van Oudenaarden (2004). Multistability in the lactose utilization network of Escherichia coli. *Nature*. [doi.org/10.1038/nature02298](https://doi.org/10.1038/nature02298)
-Read it to see the same bistability, with hysteresis measured cell by cell, in a network evolution built rather than one engineered on a plasmid.
+Read it to see the same bistability, with hysteresis measured cell by cell, in a network that evolution built rather than one engineered on a plasmid.
 
 ## Session 5 — Network motifs and the feed-forward loop
 

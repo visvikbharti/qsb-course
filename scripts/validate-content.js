@@ -97,6 +97,13 @@ for (const file of sessionFiles) {
         errors.push(`${rel}: each biology needs { field, example }`);
   }
 
+  for (const p of fm.prework ?? []) {
+    if (!p.source || !p.locator)
+      errors.push(`${rel}: prework entry needs source and locator: ${JSON.stringify(p)}`);
+    if (p.url && !/^https?:\/\//.test(p.url))
+      errors.push(`${rel}: prework url not absolute: ${p.url}`);
+  }
+
   for (const r of fm.readings ?? []) {
     if (!r.title || !r.authors || !r.year)
       errors.push(`${rel}: reading needs title, authors, year: ${JSON.stringify(r)}`);

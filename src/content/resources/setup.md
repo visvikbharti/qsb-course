@@ -4,11 +4,11 @@ order: 1
 summary: "One tested environment so nobody loses a week to installation."
 ---
 
-You need Python with numpy, scipy, matplotlib, pandas, and a notebook runner. That is the whole stack for all twelve sessions. Set it up once, before session 1, using the tested environment file below — then forget about it.
+You need Python with numpy, scipy, matplotlib, pandas, and a notebook runner. That is the whole stack for all twelve sessions. Set it up once, before session 1, then forget about it.
 
 ## 1. Install Miniconda or Miniforge
 
-Download and run the installer for [Miniconda](https://www.anaconda.com/download/success) or [Miniforge](https://github.com/conda-forge/miniforge) — either works, pick one, accept the defaults. Miniforge is the better choice if you are unsure: it is smaller and pulls packages from conda-forge, the same channel our environment file uses.
+Download and run the installer for [Miniconda](https://www.anaconda.com/download/success) or [Miniforge](https://github.com/conda-forge/miniforge) — either works, pick one, accept the defaults. If you are unsure, take Miniforge: it is smaller and pulls packages from conda-forge, the same channel the course environment uses.
 
 ## 2. Create the course environment
 
@@ -18,17 +18,17 @@ Download [environment.yml](/environment.yml), open a terminal in the folder wher
 conda env create -f environment.yml && conda activate qsb
 ```
 
-That creates an environment named `qsb` with Python 3.11 and every package the course uses, at versions tested together. Run `conda activate qsb` again in any new terminal before starting `jupyter lab`.
+That builds an environment named `qsb` with Python 3.11 and every package the course uses, all from one channel so they are built to work together. In any new terminal, run `conda activate qsb` again before starting `jupyter lab`.
 
-If you already have Python and prefer pip, [requirements.txt](/requirements.txt) lists the same packages — install them into a Python 3.11 virtual environment.
+Already have Python and prefer pip? [requirements.txt](/requirements.txt) lists the same packages — install them into a Python 3.11 virtual environment.
 
 ## 3. No-install path: Colab
 
-Every course notebook opens in [Google Colab](https://colab.research.google.com/) with one click from its session page. Colab already has every package we use. If installation fights you, or your laptop is locked down by IT, skip local setup entirely — nothing in this course requires it.
+Every course notebook opens in [Google Colab](https://colab.research.google.com/) with one click from its session page, and Colab already has every package we use. If installation fights you, or IT has locked down your laptop, skip local setup entirely — nothing in this course requires it.
 
 ## 4. Smoke test
 
-Open a notebook (`jupyter lab`, or Colab) and run this cell:
+Open a notebook (`jupyter lab` locally, or Colab) and run this cell:
 
 ```python
 import numpy as np, scipy, matplotlib, matplotlib.pyplot as plt, pandas as pd
@@ -38,7 +38,7 @@ plt.plot(t, np.sin(t))
 plt.show()
 ```
 
-Four version numbers and a sine curve means you are done. An error or a missing plot means you are not — see below.
+Four version numbers and a sine curve means you are done. An error or a missing plot means you are not — read on.
 
 ## 5. If it does not work
 

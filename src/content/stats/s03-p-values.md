@@ -1,7 +1,7 @@
 ---
 number: 3
 title: "What a p-value licenses you to say"
-summary: "State exactly what a p-value licenses you to claim, and catch the common claims it never supports."
+summary: "The exact sentence a p-value buys you, and the common sentences it does not."
 minutes: 20
 ---
 
