@@ -1,0 +1,107 @@
+---
+number: 6
+title: "Noise in gene expression"
+module: "Stochasticity and single cells"
+status: ready
+stats_checkpoint: "Variance decomposition"
+concept_summary: "Gene expression happens in bursts, its noise splits into intrinsic and extrinsic parts a two-reporter experiment can separate, and the per-cell distribution — not the population mean — is usually the object your biological question is about."
+biologies:
+  - field: "RNA biology"
+    example: "smFISH and scRNA-seq count distributions reveal burst size and burst frequency gene by gene"
+  - field: "Molecular genetics"
+    example: "Incomplete penetrance: identical genotypes give different phenotypes when an expression distribution straddles a threshold"
+  - field: "Microbiology"
+    example: "Bacterial persisters: a biphasic survival curve hides a rare dormant subpopulation the mean cannot see"
+readings:
+  - title: "Stochastic Gene Expression in a Single Cell"
+    authors: "Elowitz, Levine, Siggia & Swain"
+    year: 2002
+    journal: "Science"
+    doi: "10.1126/science.1070919"
+    url: "https://doi.org/10.1126/science.1070919"
+    required: true
+  - title: "Nature, Nurture, or Chance: Stochastic Gene Expression and Its Consequences"
+    authors: "Raj & van Oudenaarden"
+    year: 2008
+    journal: "Cell"
+    doi: "10.1016/j.cell.2008.09.050"
+    url: "https://doi.org/10.1016/j.cell.2008.09.050"
+    required: false
+verification_exercise: "A population-average western and qPCR time course offered as proof that 'cells switch state' — find the single-cell scenarios it cannot distinguish, and name the measurement that would license the claim."
+assignment: "Name one conclusion in your own project that rests on a population-average measurement and could change if the per-cell distribution were not what you assume, then propose the distribution-level measurement that would test it."
+widgets: ["stochastic-expression"]
+notebook: "/notebooks/s06.ipynb"
+---
+
+import Widget from '../../components/widgets/stochastic-expression/Widget.astro';
+
+Count one transcript in two genetically identical cells from the same culture, at the same minute, by smFISH. One cell holds 40 copies; its neighbour holds 3. Nothing is wrong with either cell — this is what gene expression looks like when you stop averaging. Every bulk assay you run, qPCR, western, RNA-seq on a million pooled cells, reports the mean of a distribution you never see, and this session is about when that mean misleads you.
+
+## The concept
+
+Start with where the variability comes from, because there are exactly two kinds, and one experiment can tell them apart.
+
+**Intrinsic noise** is the randomness of the chemistry at the gene itself. A promoter is one or two molecules per cell. Transcription factors find it and fall off; polymerase loads or does not. At copy numbers this small, two identical genes in the same cell fire at different moments.
+
+**Extrinsic noise** is everything a gene shares with the rest of its cell: polymerase count, ribosome count, cell size, cell-cycle position. These differ from cell to cell and push every gene in a given cell up or down together.
+
+The two-reporter experiment in the Elowitz reading separates them with a single strain. Put CFP and YFP under identical promoters in the same *E. coli* chromosome. Both reporters sit in the same cytoplasm, so they see identical extrinsic conditions. If all noise were extrinsic, the two colours would rise and fall in lockstep: plot YFP against CFP, one dot per cell, and every dot lands on the diagonal. Intrinsic noise is whatever pushes dots off it — the two identical genes firing independently. Spread along the diagonal measures extrinsic noise; spread perpendicular to it measures intrinsic. One scatter plot, sources separated.
+
+The bookkeeping is one line:
+
+$$
+\eta^2_{\mathrm{tot}} = \eta^2_{\mathrm{int}} + \eta^2_{\mathrm{ext}}
+$$
+
+Each $\eta$ is a coefficient of variation — standard deviation divided by mean, a dimensionless fraction, so $\eta_{\mathrm{tot}} = 0.3$ means expression scatters by about ±30% of the mean. Independent variances add; that is the whole trick, and it is also this week's stats checkpoint.
+
+Now the shape of the intrinsic part. Transcription is not a steady drip. Watched directly, a promoter toggles between a silent state and an active one; while active it releases a **burst** of transcripts, then goes quiet again. Two numbers describe the process: **burst size** $b$, the mean transcripts made per burst, and **burst frequency** $f$, bursts per unit time. With mRNA degraded at rate $\gamma$:
+
+$$
+\langle m \rangle = \frac{b\,f}{\gamma}, \qquad F \equiv \frac{\sigma^2}{\langle m \rangle} = 1 + b
+$$
+
+In units: $b = 5$ mRNA per burst, $f = 2$ bursts per hour, and a 30-minute mRNA half-life ($\gamma \approx 1.4$ per hour) give a mean of about 7 transcripts per cell. $F$ is the **Fano factor**, variance over mean. A steady drip — single transcripts at random moments, a Poisson process — gives $F = 1$ exactly. That makes $F$ a ruler: measure a count histogram with $F = 8$ and you have learned that transcripts arrive roughly seven at a time, without ever doing time-lapse.
+
+Here is the consequence that matters. The population mean and the per-cell distribution are different objects. A mean of 7 can be a tight peak at 7, a long tail in which most cells hold 0–2 copies and a few hold 50, or two separated modes. And regulation can double the mean by doubling $f$ — every cell a little higher — or by doubling $b$ — the same number of jackpots, each twice as large. Bulk qPCR reports an identical two-fold change either way. Try it:
+
+<Widget />
+
+Hold the mean fixed and trade burst size against burst frequency. Watch where the mean line sits relative to where the cells actually are: at large burst size, the "average cell" is a cell that barely exists.
+
+## The same math, three biologies
+
+### RNA biology: counting transcripts one cell at a time
+
+Single-molecule FISH turns each transcript into one diffraction-limited spot; you count spots per cell. The histograms come out long-tailed, with Fano factors well above 1 for most genes — direct evidence of bursting — and fitting them (a negative binomial, exactly the widget's steady state) returns $b$ and $f$ gene by gene. Single-cell RNA-seq runs the same logic genome-wide, with one caution: capture is inefficient, so the measured variance contains technical counting noise you must subtract before calling anything biology. The repeated finding across systems: most regulation, enhancers included, changes burst frequency rather than burst size. "This gene went up two-fold" is bulk shorthand for "cells burst twice as often."
+
+### Molecular genetics: incomplete penetrance
+
+An isogenic mutant strain, one environment, and 40% of individuals show the phenotype. Genotype identical, nurture identical — what remains is chance, and it is the same math. The mutation removes a redundant input, the distribution of a key downstream transcript broadens into rarer, larger bursts, and part of that distribution now falls below the threshold needed to run a developmental program. In *C. elegans* intestinal specification this was measured transcript by transcript: mutant embryos in which the master regulator's count cleared the threshold made a gut; genetically identical siblings in which it did not made none. Penetrance is not a mysterious percentage attached to an allele. It is the area of an expression distribution sitting on the wrong side of a threshold.
+
+### Microbiology: persisters, or when the mean is the wrong summary
+
+Hit a sensitive *E. coli* culture with ampicillin and plot survivors on a log axis. The curve drops fast — then flattens. The plateau is roughly one cell in $10^4$ to $10^6$: cells dormant before the drug arrived, spared because the drug kills only growing cells. They are not resistant mutants — regrow the survivors, treat again, same biphasic curve. Every mean-level summary, "99.99% killed" or an average death rate fitted to the whole curve, describes a population that does not exist. The biology lives in a subpopulation the mean cannot see; it took single-cell time-lapse in microfluidics to watch individual persisters pause growth before treatment and resume after. The portable rule: a survival curve that bends on a log axis means a hidden mixture.
+
+## Find the error
+
+What you get: a figure and its claim. Western blots at 0, 24, 48, and 72 hours of drug treatment show an epithelial marker falling smoothly while a mesenchymal marker rises; bulk qPCR of both transcripts agrees. The legend reads: "upon treatment, cells switch from an epithelial to a mesenchymal state."
+
+The blots may be flawless. The inference is the problem. Find at least two single-cell scenarios that produce exactly these bulk curves without any cell switching state, then decide what measurement would separate them.
+
+<details>
+<summary>After you have tried</summary>
+
+The population average is consistent with at least three different biologies. One: graded drift — every cell shifts partially and continuously; there are no discrete states and nothing switches. Two: genuine switching — a subpopulation converts completely and grows over time while the rest stay put. Three: selection — no cell changes at all; epithelial-high cells die or arrest, and the composition of the lysate shifts. All three give identical westerns and identical qPCR.
+
+What would license the claim: a per-cell measurement, tracked over time. Flow cytometry or immunofluorescence with both markers in the same cell distinguishes the first two immediately — switching predicts a bimodal joint distribution with mass moving between modes and the markers anticorrelated within single cells; drift predicts one unimodal cloud sliding across the plot. Ruling out selection needs death and proliferation controls, or better, time-lapse of the same cells — the strongest evidence is one cell caught crossing. The rule: a claim about states of cells requires a measurement whose unit is the cell.
+
+</details>
+
+## Before next session
+
+The assignment: find the place in your own project where cell-to-cell variability could change a conclusion. Three steps. First, pick one conclusion that rests on a population-average measurement — qPCR, western, bulk RNA-seq, a plate-reader value. Second, sketch two per-cell distributions with the same mean: one in which your conclusion holds, one in which it fails (a shifted unimodal peak versus a rare responding subpopulation is the usual pair). Third, propose the distribution-level measurement — flow cytometry, smFISH, immunofluorescence, single-cell sequencing, time-lapse — and state what it would show in each scenario. Bring one paragraph and the two sketched histograms.
+
+The reading is Elowitz et al. 2002. Read it for the two-reporter logic: before you look at any figure, predict what the CFP-versus-YFP scatter must look like if noise were purely extrinsic, then check yourself against Figure 1. The optional Raj & van Oudenaarden review is a map of consequences — skim it for the system closest to your own.
+
+The [session notebook](/notebooks/s06.ipynb) has you simulate bursty expression, recover the Fano factor from counts alone, run the two-reporter decomposition on simulated cells, and build a persister kill curve that fools a single-exponential fit.

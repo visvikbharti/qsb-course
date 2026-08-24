@@ -7,9 +7,21 @@ import { url } from '../lib/url';
 // entry when a widget ships. Wrappers are Astro components, so dynamic
 // rendering below is allowed (the client directive lives inside the wrapper).
 import ExpressionKineticsWidget from '../components/widgets/expression-kinetics/Widget.astro';
+import PseudoreplicationWidget from '../components/widgets/pseudoreplication/Widget.astro';
+import StochasticExpressionWidget from '../components/widgets/stochastic-expression/Widget.astro';
+import BistabilityPhasePlaneWidget from '../components/widgets/bistability-phase-plane/Widget.astro';
+import ProofreadingCascadeWidget from '../components/widgets/proofreading-cascade/Widget.astro';
+import AutoregulationComparisonWidget from '../components/widgets/autoregulation-comparison/Widget.astro';
+import FflSimulatorWidget from '../components/widgets/ffl-simulator/Widget.astro';
 
 const wrappers: Record<string, any> = {
   'expression-kinetics': ExpressionKineticsWidget,
+  'pseudoreplication': PseudoreplicationWidget,
+  'stochastic-expression': StochasticExpressionWidget,
+  'bistability-phase-plane': BistabilityPhasePlaneWidget,
+  'proofreading-cascade': ProofreadingCascadeWidget,
+  'autoregulation-comparison': AutoregulationComparisonWidget,
+  'ffl-simulator': FflSimulatorWidget,
 };
 
 const entries = [...WIDGETS].sort((a, b) => a.rank - b.rank);

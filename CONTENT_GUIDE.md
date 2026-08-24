@@ -66,6 +66,9 @@ pointing at the DOI link.
 
 ## Stats checkpoint files: `src/content/stats/sNN-<slug>.md`
 
+(Use the `.mdx` extension instead when the checkpoint embeds a widget — same
+import pattern as sessions.)
+
 Frontmatter: `number` (session), `title`, `summary` (one sentence, what you
 can do afterwards), `minutes` (15-20, or 30 for session 10). Body: the
 checkpoint as standalone teaching material, 400-700 words, same voice. It must

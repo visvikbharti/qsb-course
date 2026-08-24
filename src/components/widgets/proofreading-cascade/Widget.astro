@@ -1,0 +1,14 @@
+---
+// Static wrapper: frame + hydrated island. Session MDX and /widgets both
+// embed this file, so the caption and "what breaks this" note live in one
+// place (the registry).
+import WidgetFrame from '../WidgetFrame.astro';
+import { WIDGETS } from '../registry';
+import ProofreadingCascade from './ProofreadingCascade.tsx';
+
+const meta = WIDGETS.find((w) => w.slug === 'proofreading-cascade')!;
+---
+
+<WidgetFrame id={meta.slug} title={meta.title} caption={meta.caption} breaks={meta.breaks}>
+  <ProofreadingCascade client:visible />
+</WidgetFrame>

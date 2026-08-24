@@ -55,7 +55,14 @@ const fmt = (d?: Date) =>
 
   <div class="grid lg:grid-cols-[1fr_16rem] gap-10">
     <article class="prose-course min-w-0">
-      <Content />
+      {s.status === 'draft' ? (
+        <p class="text-ink-muted border border-dashed border-grid rounded-md p-4">
+          Session notes are still in preparation and will be posted the week of
+          the session. The reading and checkpoint in the sidebar are final.
+        </p>
+      ) : (
+        <Content />
+      )}
     </article>
 
     <aside class="order-first lg:order-none">

@@ -1,0 +1,101 @@
+---
+number: 2
+title: "Rates, steady state, and response time"
+module: "Dynamics"
+status: ready
+stats_checkpoint: "Pseudoreplication"
+concept_summary: "Steady state β/α is a running balance between production and removal, and the response time ln 2/α is set by degradation alone — production has no say in how fast anything changes."
+biologies:
+  - field: "Protein biochemistry"
+    example: "Why a stable protein barely moves at a 24-hour timepoint"
+  - field: "RNA biology"
+    example: "Knockdown kinetics set by target mRNA half-life, not knockdown efficiency"
+  - field: "Molecular genetics"
+    example: "Knockout and degron phenotypes appear on the protein-half-life timescale"
+readings:
+  - title: "An Introduction to Systems Biology: Design Principles of Biological Circuits, 2nd ed., chapter 1"
+    authors: "Alon"
+    year: 2019
+    journal: "Chapman & Hall/CRC"
+    url: "https://www.routledge.com/An-Introduction-to-Systems-Biology-Design-Principles-of-Biological-Circuits/Alon/p/book/9781439837177"
+    note: "Chapter 1 in the 2nd edition covers transcription-network basics and response time (it was chapter 2 in the 1st edition)"
+    required: true
+verification_exercise: "A six-point time course fitted with a five-parameter model: the fit is beautiful, the residuals are fine, and the parameters mean nothing — say why."
+assignment: "Write the production–degradation equation for one molecule central to your project, estimate its α from a literature half-life, predict its response time, and name the experiment that would measure α directly."
+widgets: ["expression-kinetics"]
+notebook: "/notebooks/s02.ipynb"
+---
+
+import Widget from '../../components/widgets/expression-kinetics/Widget.astro';
+
+You change a rate — induce a promoter, transfect an siRNA, add a degrader — and then you wait. How long? Most timepoints in the building are chosen by convention: 24, 48, 72 hours. This session gives you one equation that says whether your timepoint can possibly show the effect, and the answer hangs on a number most papers never report: the half-life of the molecule you are watching.
+
+## The concept
+
+Take one molecular species, $X$ — a protein, an mRNA, anything with a concentration. It is produced and it is removed. Write the bookkeeping:
+
+$$\frac{dX}{dt} = \beta - \alpha X$$
+
+$\beta$ is the production rate: molecules made per cell per hour (for a protein, transcription and translation lumped into one number). $\alpha$ is the removal rate constant: the fraction of the existing pool lost per hour, combining degradation and dilution by cell growth. Removal is $\alpha X$, not a constant, because proteases, exonucleases, and dilution all take a fixed fraction of whatever is there — double the pool and you double the loss per hour.
+
+Steady state is where the two terms cancel: $\beta = \alpha X$, so
+
+$$X_{ss} = \frac{\beta}{\alpha}$$
+
+Read this as a balance, not a destination. Nothing has stopped at steady state: synthesis and destruction both run at full speed, and the level holds the way water holds level in a sink with tap and drain both open. A pulse-chase on an unchanging protein band shows exactly this — label turns over while the total stands still.
+
+The picture worth keeping: plot both rates against $X$ on one pair of axes. Production is a horizontal line at height $\beta$ — it does not care how much $X$ exists. Removal is a straight line through the origin with slope $\alpha$. They cross once, at $X_{ss} = \beta/\alpha$. To the right of the crossing, removal exceeds production and $X$ falls back; to the left, production wins and $X$ rises. Whichever side you start on, you slide toward the crossing. Hold on to this rate-balance picture: in session 3, feedback bends the production line, and in session 4 a curved production line crosses the removal line three times — that crossing pattern is bistability.
+
+Now the result the session exists for. Starting from zero, the solution is $X(t) = X_{ss}\,(1 - e^{-\alpha t})$, and the time to close half the distance to any new steady state is
+
+$$t_{1/2} = \frac{\ln 2}{\alpha}$$
+
+$\beta$ is not in it. Production sets where you end up; degradation alone sets how fast you get there. Double transcription and the plateau doubles but arrives no sooner. Try to disbelieve this with the sliders:
+
+<Widget />
+
+Push $\beta$ up: the plateau climbs, the marked half-time does not move. Push $\alpha$ up: the plateau drops and the response speeds up — one knob moves both. So the only way a cell can make a simple gene respond faster is to degrade its product harder, then pay extra $\beta$ to hold the same level. Cells buy speed with waste, constantly. Symmetrically, shutting production off relaxes to the new balance with the same $t_{1/2}$ it rose with. Up or down, the clock is $\alpha$'s.
+
+## The same math, three biologies
+
+### Protein biochemistry: the stable protein that will not move
+
+Median mammalian protein half-lives are tens of hours, and in dividing cells dilution alone caps $\alpha$ near $\ln 2 / 24\,\mathrm{h}$. Take a protein with $t_{1/2} = 30$ h. Your compound halves its transcription within an hour — a real, complete effect on $\beta$. At the 24-hour western, the protein has closed only $1 - 2^{-24/30} \approx 43\%$ of the gap to its new steady state: it still sits near 79% of the starting level. That is inside blot-to-blot noise, and "the drug does not regulate this gene" is the wrong conclusion drawn from the right data. For a stable protein, transcriptional regulation shows up first in the mRNA, and in the protein only after a half-life or two. Choose the readout to match the timescale, not the hypothesis.
+
+### RNA biology: knockdown speed belongs to the target
+
+One siRNA, 80% efficient — meaning it removes 80% of productive output, cutting $\beta$ to 0.2 of its old value — against two targets: transcript A with a 30-minute half-life, transcript B with 10 hours. Both will settle at 20% of their original level; efficiency sets the destination. But A closes half the remaining gap every 30 minutes: 60% of original at 30 min, near its 20% floor by 2 hours. B is still at 60% of original at 10 hours and around 35% at 24 hours. Same reagent, same efficiency, and a qPCR at 8 hours calls one knockdown a success and the other a failure. More siRNA cannot fix this — efficiency lives in $\beta$ and speed lives in $\alpha$, and you only touched $\beta$. Before blaming the reagent, look up the target's half-life; and if your readout is the encoded protein, you are waiting through a second $\ln 2/\alpha$ stacked on the first.
+
+### Molecular genetics: when a phenotype is even possible
+
+A knockout sets $\beta = 0$ from the moment the locus is dead; the existing protein then decays as $X(t) = X_0\,e^{-\alpha t}$ with its own $\alpha$. For a 30-hour-half-life product, a quarter of the pool remains three days later; if the phenotype needs the protein below 10%, it cannot appear before roughly 100 hours — and by then, compensation has had 100 hours too. A degron moves the other parameter: it multiplies $\alpha$, which is why auxin- or dTAG-style depletion finishes in minutes to hours — "acute" is a statement about which knob was turned. The same logic bounds induction experiments: switch on transcription of a stable protein and the level rises almost linearly, $X \approx \beta t$, for a long time. A 6-hour time course of a 30-hour protein measures $\beta$ and nothing else — it cannot tell you the steady-state level, and any phenotype it shows arose at a small fraction of that level.
+
+## Find the error
+
+You receive a figure and two sentences, as if from a colleague's AI assistant. The figure: a six-point induction time course (0, 1, 2, 4, 8, 24 h) fitted with
+
+$$y(t) = A_1(1 - e^{-k_1 t}) + A_2(1 - e^{-k_2 t}) + c$$
+
+— five free parameters. The curve threads every point. A residuals panel below shows small, structureless scatter. The caption: "Biphasic induction kinetics ($k_1 = 2.1\ \mathrm{h^{-1}}$, $k_2 = 0.09\ \mathrm{h^{-1}}$) demonstrate two distinct regulatory processes."
+
+Find the error. It is not in the code, which ran; not in the convergence, which is genuine; not in the residuals, which really are fine.
+
+<details>
+<summary>After you have tried</summary>
+
+Five parameters against six points buys a beautiful fit whether or not the model is right — the residuals are what you paid for, not evidence. Refit the same data with the two-parameter single exponential and the residuals barely worsen; the data cannot tell the models apart, so parsimony says report the simple one. Worse, the five-parameter fit is not identifiable: $A_1$ and $A_2$ trade off along a ridge, and the confidence intervals the figure never showed span orders of magnitude, so the quoted $k_1$ and $k_2$ are furniture, not measurements. "Two regulatory processes" may even be true — this experiment cannot say. What would license the claim: timepoints dense in the window where the two proposed phases diverge, or an independent measurement pinning one rate. The rule to keep: every parameter you fit is a claim, and the data must have enough points, in the right places, to support each one. The notebook has you build this trap and spring it yourself.
+
+</details>
+
+## Before next session
+
+This assignment starts the arc that ends at your capstone, so pick a molecule you actually care about — the protein, transcript, or metabolite most central to your project. On one page:
+
+1. Write its production–degradation equation and say in words what $\beta$ and $\alpha$ lump together for this molecule in your system.
+2. Find a literature half-life — a direct measurement if one exists, a proteome- or transcriptome-wide dataset otherwise — and convert: $\alpha = \ln 2 / t_{1/2}$. Cite the source and say whether it transfers to your cell type.
+3. Predict the response time to a step change in production, and name one timepoint in your own current experimental design that this number vindicates or invalidates.
+4. Name the experiment that would measure $\alpha$ directly in your hands — pulse-chase, cycloheximide chase, transcription shut-off, degron kinetics — and what it would cost you in time.
+
+Work through the exercises in [the session notebook](/notebooks/s02.ipynb) before attempting the page; exercise 4 there is the Find-the-error trap, built and sprung.
+
+Reading: Alon, chapter 1 of the 2nd edition. Read it for the derivation of $t_{1/2} = \ln 2/\alpha$ done slowly and for the transcription-network framing — session 3 uses both when it bends the production line with negative feedback.

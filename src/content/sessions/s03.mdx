@@ -1,0 +1,94 @@
+---
+number: 3
+title: "Negative feedback"
+module: "Dynamics"
+status: ready
+stats_checkpoint: "What a p-value licenses you to say"
+concept_summary: "Negative autoregulation buys two independent, measurable benefits — a faster approach to steady state and less cell-to-cell variation — and the same controller logic runs proteostasis, the UPR, and the p53 response."
+biologies:
+  - field: "Protein biochemistry"
+    example: "HSF1 and the heat-shock response as a proteostasis controller, with chaperone titration closing the loop"
+  - field: "RNA biology"
+    example: "The unfolded protein response, where the IRE1–XBP1 splicing event closes one branch of a multi-branch controller"
+  - field: "Molecular genetics"
+    example: "p53–Mdm2 as delayed negative feedback, the mechanism behind repeated p53 pulses after DNA damage"
+readings:
+  - title: "Negative autoregulation speeds the response times of transcription networks"
+    authors: "Rosenfeld, Elowitz & Alon"
+    year: 2002
+    journal: "Journal of Molecular Biology"
+    doi: "10.1016/S0022-2836(02)00994-4"
+    url: "https://doi.org/10.1016/S0022-2836(02)00994-4"
+    required: true
+verification_exercise: "A claimed feedback loop supported only by a correlation between A and B across conditions — say what intervention would actually establish the loop."
+assignment: "Identify the strongest negative feedback loop in your own system, write its two coupled rate equations in words, and predict one consequence — speed or variance — you could measure."
+widgets: [autoregulation-comparison]
+notebook: "/notebooks/s03.ipynb"
+---
+
+import Widget from '../../components/widgets/autoregulation-comparison/Widget.astro';
+
+Turn on transcription of a gene and, from session 2, you wait roughly one half-life of the product to see the new steady state. For a stable protein that is a day. A cell hit by heat shock or DNA damage does not have a day. The wiring evolution keeps rediscovering for this problem is negative feedback — a product that suppresses its own production — and this session is about the two measurable things that wiring buys, and how to recognise the same controller in three different bodies of biology.
+
+## The concept
+
+Start with the simplest feedback that exists: a transcription factor that represses its own gene. Negative autoregulation. In *E. coli* this pattern appears far more often than randomly rewired networks would produce. Over-representation that strong demands a functional explanation, and there are two.
+
+Simple regulation was session 2:
+
+$$\frac{dX}{dt} = \beta - \alpha X$$
+
+$\beta$ is production in molecules per minute, $\alpha$ is removal per minute (degradation plus dilution). Steady state $\beta/\alpha$; response time $\ln 2/\alpha$. The only way to respond faster is to raise $\alpha$ — synthesise protein and immediately destroy it, buying speed with ATP and amino acids.
+
+Now let the protein repress its own promoter:
+
+$$\frac{dX}{dt} = \frac{\beta}{1 + (X/K)^n} - \alpha X$$
+
+Two new symbols. $K$ is the repression threshold: the level, in molecules per cell, at which the protein has shut its own promoter half off — a number written into the operator sequence by the protein–DNA binding affinity. $n$ says how sharp the shutoff is. And $\beta$ is now the *unrepressed* rate: what the promoter does before any protein exists to silence it.
+
+Watch the trajectory. Early on, $X$ sits far below $K$ and the promoter runs wide open at $\beta$. So use a strong promoter — much stronger than the simple design would dare — and the initial rise is steep. As $X$ approaches $K$, production throttles itself down. The protein arrives at full speed, then brakes. The fair comparison matches both circuits to the same steady state and the same $\alpha$; do that, and autoregulation wins on speed without faster degradation and without wasted synthesis. Rosenfeld, Elowitz and Alon built exactly this comparison in *E. coli* — a repressor–GFP fusion controlling its own promoter against an unregulated control — and the autoregulated circuit reached half its steady state in about a fifth of the time.
+
+<Widget />
+
+The second benefit is independent of the first: less cell-to-cell variation. No two cells share the same $\beta$ — copy number, polymerase availability, ribosome content all fluctuate. Under simple regulation, a cell with twice the $\beta$ sits at twice the steady state. Under autoregulation, a cell overshooting its threshold represses itself harder and a cell undershooting opens its promoter up; the feedback eats much of the spread. Becskei and Serrano demonstrated this directly in 2000: put a repressor under its own control and the expression distribution across cells visibly narrows compared to the open-loop version.
+
+Keep the two benefits separate in your head. Speed is a statement about the trajectory toward steady state; variance is a statement about the spread across cells once there. You can measure either one without the other, and your assignment asks you to pick one.
+
+The language worth adopting: the promoter is a sensor comparing $X$ to a setpoint $K$, production is the actuator, and the circuit is a controller. The setpoint is encoded in DNA — mutate the operator and you move it. Everything below is this diagram with different hardware.
+
+## The same math, three biologies
+
+### Protein biochemistry: HSF1 and the heat-shock response
+
+The controlled variable here is not a transcription factor's own level — it is the cell's free folding capacity. Under normal conditions, Hsp70 and Hsp90 chaperones bind HSF1 and hold it inactive. Heat unfolds proteins; unfolded proteins titrate the chaperones away; liberated HSF1 trimerises and drives transcription of the chaperone genes. Chaperone supply rises until it exceeds the unfolded-protein load, at which point chaperones rebind HSF1 and shut the response off. Chaperone titration closes the loop. In words: chaperone production rises with unfolded load, and unfolded load falls with chaperone level. Same equations, and the setpoint is the chaperone–HSF1 binding affinity.
+
+### RNA biology: the unfolded protein response
+
+The endoplasmic reticulum runs the same proteostasis problem through a multi-branch controller: three sensors — IRE1, PERK, ATF6 — all reading unfolded-protein load in the ER lumen, each driving a different actuator. Look closely at the IRE1–XBP1 branch, because the feedback arm is closed by an RNA event. Activated IRE1 clusters, and its cytoplasmic RNase domain excises a 26-nucleotide intron from *XBP1* mRNA — splicing outside the spliceosome, out in the cytoplasm. The re-ligated message encodes the active transcription factor XBP1s, which drives ER chaperones and ERAD components. Folding capacity rises, load falls, IRE1 switches off. Meanwhile PERK throttles the *inflow* by attenuating translation. A controller that both adds capacity and cuts input — and one of its wires is a splicing reaction.
+
+### Molecular genetics: p53–Mdm2 and delayed feedback
+
+p53 activates transcription of *MDM2*; Mdm2 protein ubiquitinates p53 and sends it to the proteasome. A clean negative loop — but the return path runs through transcription, export, translation and maturation, so the correction arrives tens of minutes to an hour late. A delayed negative feedback overshoots, then overcorrects, then overshoots again: it oscillates. That is precisely what single cells do after DNA damage — repeated p53 pulses of stereotyped amplitude and a period of about five and a half hours, with more damage producing *more* pulses, not bigger ones (Lahav and colleagues, 2004; Geva-Zatorsky and colleagues, 2006). The delayed p53–Mdm2 loop is the mechanism of that pulsing. Hold on to this: session 5 shows a different circuit — the incoherent feed-forward loop — that generates a *single* pulse and stops. Repeated versus single pulses is one way dynamics lets you tell circuits apart.
+
+One thing that does not belong on this list: a miRNA repressing its targets. That is regulation, not feedback — nothing returns from the target to the miRNA, so the loop never closes. It is open-loop control, and calling it "buffering by feedback" is a category error you will now catch in seminars. miRNAs earn their systems-level keep in session 5, wired inside incoherent feed-forward loops.
+
+## Find the error
+
+You get one figure and one claim. Across ten stress conditions, kinase A activity and transcript B levels anti-correlate tightly ($r = -0.83$, $p = 0.002$); B's protein product is annotated as an activator of A's gene. The authors draw the diagram — A represses B, B activates A — and title the paper's model "a negative feedback loop maintains A homeostasis." The correlation panel is the only evidence for the loop. Find the error.
+
+<details>
+<summary>After you have tried</summary>
+
+The correlation cannot establish even one arm of the loop, let alone both. The stress axis itself could drive A up and B down with no arrow between them — a common upstream cause. Or A could repress B with nothing returning — a chain, not a loop. The $p$-value licenses exactly one sentence: an association this strong is unlikely if none exists. It says nothing about direction, and a loop is *two* directed claims.
+
+Each arm needs its own intervention. Clamp A — a degron, an analogue-sensitive allele, anything that sets A independently of B — and show B moves. Separately clamp B and show A moves. Two perturbations, each breaking one arm's dependence, are the minimum evidence for a loop. Session 9 builds this logic out properly; for now, the habit is to count the directed claims in any circuit diagram and ask which ones were established by intervention rather than inherited from a correlation.
+
+</details>
+
+## Before next session
+
+**Assignment.** Identify the strongest negative feedback loop in your own experimental system. Write its two coupled rate equations *in words* — "production of X rises when …; X falls when Y …" — no symbols required. Then predict one consequence you could measure: either speed (would the response to a perturbation be faster than the no-feedback expectation from session 2?) or variance (would knocking out the return arm widen the cell-to-cell distribution?). One paragraph plus the two word-equations.
+
+**Reading.** Rosenfeld, Elowitz & Alon (2002). Read it for the experimental design: how the authors matched the two circuits to the same steady state so that the speed comparison means something, and how far the measured rise time fell. The matched comparison is the part people get wrong when they redo this experiment.
+
+**Notebook.** [The session notebook](/notebooks/s03.ipynb) extends the widget: you will reproduce the speed-up, test how it scales with repression sharpness, measure the variance benefit, and add a delay to make the circuit pulse like p53.

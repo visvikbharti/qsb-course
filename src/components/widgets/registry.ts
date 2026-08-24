@@ -27,7 +27,7 @@ export const WIDGETS: WidgetEntry[] = [
       'If the between-animal variance were truly zero, the two analyses would agree — the demo depends on animals differing, which they always do.',
     sessions: [2],
     rank: 1,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'Welch t-test p-values validated against known distributions; hierarchical simulation checked against the analytical intraclass-correlation inflation of type I error.',
   },
@@ -40,7 +40,7 @@ export const WIDGETS: WidgetEntry[] = [
       'The two-state model assumes bursts are instantaneous relative to mRNA lifetime; slow promoter switching breaks the negative-binomial limit.',
     sessions: [6],
     rank: 2,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'Gillespie simulation of the bursty birth–death process against the analytical negative-binomial steady state (mean b·f/γ, Fano factor 1+b).',
   },
@@ -53,7 +53,7 @@ export const WIDGETS: WidgetEntry[] = [
       'Add strong noise and states hop between basins — the deterministic phase plane says nothing about switching rates.',
     sessions: [4],
     rank: 3,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'Toggle-switch fixed points located by the widget match the roots of u(1+u^n)=α; RK4 trajectories conserve the analytical solution of the linearised system near fixed points.',
   },
@@ -66,7 +66,7 @@ export const WIDGETS: WidgetEntry[] = [
       'The error rate formula assumes strong irreversibility of each step; let the discard steps equilibrate and the advantage collapses to the Hopfield single-step bound.',
     sessions: [7],
     rank: 4,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'Error fraction for n steps against the analytical (k_off,wrong/k_off,right)^(n+1)-style bound from Hopfield 1974.',
   },
@@ -92,7 +92,7 @@ export const WIDGETS: WidgetEntry[] = [
       'The speed-up requires comparing circuits matched to the same steady state — with mismatched steady states the comparison is meaningless.',
     sessions: [3],
     rank: 6,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'Simple-regulation curve against the exact exponential solution; the matched-steady-state construction against Rosenfeld–Elowitz–Alon 2002 (autoregulation reaches half-steady-state sooner).',
   },
@@ -105,7 +105,7 @@ export const WIDGETS: WidgetEntry[] = [
       'Functions depend on AND/OR logic at the target promoter and on parameter regime — an incoherent loop with a weak indirect arm is just simple regulation.',
     sessions: [5],
     rank: 7,
-    status: 'planned',
+    status: 'built',
     testedAgainst:
       'Sign-sensitive delay of the coherent AND-gate FFL against the analytical delay ln 2/α_Y of the intermediate node; no delay on the OFF step.',
   },
