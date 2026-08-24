@@ -1,0 +1,212 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import 'katex/dist/katex.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-paper: #f7f8fa;
+  --c-card: #ffffff;
+  --c-grid: #e4e8ee;
+  --c-ink: #16202b;
+  --c-ink-muted: #5b6b7c;
+  --c-accent: #1c4fd8;
+  --c-nullcline: #0e7c66;
+  --c-unstable: #b4231f;
+}
+
+html {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Visible keyboard focus, everywhere, unannounced. */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background: var(--c-card);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--c-grid);
+}
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+/* Fine plot-grid motif for hero surfaces: graph paper, not decoration. */
+.plot-grid {
+  background-image:
+    linear-gradient(var(--c-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Prose defaults for session notes rendered from MDX. */
+.prose-course {
+  max-width: 46rem;
+}
+.prose-course h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 2.25rem 0 0.75rem;
+  letter-spacing: -0.01em;
+}
+.prose-course h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 1.75rem 0 0.5rem;
+}
+.prose-course p {
+  margin: 0.75rem 0;
+}
+.prose-course ul,
+.prose-course ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+.prose-course ul {
+  list-style: disc;
+}
+.prose-course ol {
+  list-style: decimal;
+}
+.prose-course li {
+  margin: 0.3rem 0;
+}
+.prose-course a {
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-course strong {
+  font-weight: 600;
+}
+.prose-course blockquote {
+  border-left: 3px solid var(--c-grid);
+  padding-left: 1rem;
+  color: var(--c-ink-muted);
+  margin: 1rem 0;
+}
+.prose-course code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9em;
+  background: #eef1f5;
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+.prose-course pre {
+  background: #16202b;
+  color: #e8ecf1;
+  padding: 1rem 1.25rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.prose-course pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.prose-course table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.925rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose-course th,
+.prose-course td {
+  border: 1px solid var(--c-grid);
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+}
+.prose-course th {
+  background: #eef1f5;
+  font-weight: 600;
+}
+.prose-course .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+.prose-course hr {
+  border: none;
+  border-top: 1px solid var(--c-grid);
+  margin: 2rem 0;
+}
+
+/* Numbers and axis labels read in mono, per the phase-space direction. */
+.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status dots: the entire tracking system. */
+.status-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  flex: none;
+}
+.status-dot[data-status='draft'] {
+  background: #b0895b;
+}
+.status-dot[data-status='ready'] {
+  background: #2c8a4b;
+}
+.status-dot[data-status='delivered'] {
+  background: #1c4fd8;
+}
+
+/* Reduced motion: kill trajectory animation, keep final states. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print stylesheet: problem sets and session notes print clean. */
+@media print {
+  header nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  html {
+    background: #fff;
+  }
+  .prose-course {
+    max-width: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

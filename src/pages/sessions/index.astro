@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { url } from '../../lib/url';
+
+const sessions = (await getCollection('sessions'))
+  .map((s) => s.data)
+  .filter((s) => s.number >= 1)
+  .sort((a, b) => a.number - b.number);
+
+const modules = [...new Set(sessions.map((s) => s.module))];
+---
+
+<BaseLayout title="Sessions">
+  <h1 class="text-2xl font-semibold tracking-tight mt-8 mb-1">Sessions</h1>
+  <p class="text-ink-muted text-sm mb-6">
+    Twelve sessions, 90 minutes each. Every one opens with a statistics
+    checkpoint and closes with a broken analysis to catch.
+    <span class="ml-3 inline-flex items-center gap-3 text-xs">
+      <span class="inline-flex items-center gap-1"><span class="status-dot" data-status="draft"></span> draft</span>
+      <span class="inline-flex items-center gap-1"><span class="status-dot" data-status="ready"></span> ready</span>
+      <span class="inline-flex items-center gap-1"><span class="status-dot" data-status="delivered"></span> delivered</span>
+    </span>
+  </p>
+
+  {modules.map((mod) => (
+    <section class="mb-8">
+      <h2 class="text-sm font-medium num text-ink-muted uppercase tracking-wide mb-2">{mod}</h2>
+      <ol class="grid gap-2">
+        {sessions
+          .filter((s) => s.module === mod)
+          .map((s) => (
+            <li>
+              <a
+                href={url(`/sessions/${s.number}`)}
+                class="flex items-baseline gap-3 rounded-md border border-grid bg-card px-4 py-3 no-underline hover:border-accent"
+              >
+                <span class="status-dot self-center" data-status={s.status} title={`Status: ${s.status}`}></span>
+                <span class="num text-ink-muted w-6">{s.number}</span>
+                <span class="flex-1">
+                  <span class="font-medium text-ink">{s.title}</span>
+                  <span class="block text-sm text-ink-muted mt-0.5">
+                    Stats checkpoint: {s.stats_checkpoint}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+      </ol>
+    </section>
+  ))}
+</BaseLayout>

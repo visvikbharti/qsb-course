@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { url } from '../lib/url';
+
+const checkpoints = (await getCollection('stats')).sort(
+  (a, b) => a.data.number - b.data.number,
+);
+const rendered = await Promise.all(
+  checkpoints.map(async (c) => ({ ...c.data, Content: (await c.render()).Content })),
+);
+---
+
+<BaseLayout
+  title="Statistics spine"
+  description="The statistics checkpoints from all 12 sessions, collected in one place."
+>
+  <h1 class="text-2xl font-semibold tracking-tight mt-8 mb-1">The statistics spine</h1>
+  <p class="text-ink-muted max-w-prose mb-2">
+    Every session opens with 15–20 minutes of statistics — about a quarter of
+    total contact time, and the highest-return part of the course. Each
+    checkpoint stands alone: attend only the first 20 minutes of a session and
+    you still leave better off.
+  </p>
+  <nav aria-label="Checkpoints" class="mb-8 text-sm no-print">
+    <ol class="flex flex-wrap gap-x-4 gap-y-1">
+      {rendered.map((c) => (
+        <li>
+          <a href={`#s${c.number}`} class="text-accent underline underline-offset-2">
+            <span class="num">{c.number}.</span> {c.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  {rendered.map(({ Content, ...c }) => (
+    <section id={`s${c.number}`} class="mb-10 rounded-md border border-grid bg-card p-6">
+      <p class="num text-xs text-ink-muted mb-1">
+        Opens <a href={url(`/sessions/${c.number}`)} class="text-accent underline underline-offset-2">session {c.number}</a> · ~{c.minutes} min
+      </p>
+      <h2 class="text-xl font-semibold tracking-tight">{c.title}</h2>
+      <p class="text-ink-muted text-sm mt-1 mb-4">{c.summary}</p>
+      <div class="prose-course">
+        <Content />
+      </div>
+    </section>
+  ))}
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+// Wrapper every widget ships in: title, one-sentence caption stating what to
+// notice, the interactive island (slot), a no-JS fallback figure, and the
+// mandatory "what breaks this" note.
+interface Props {
+  title: string;
+  caption: string; // what to notice
+  breaks: string; // what breaks this
+  fallback?: string; // path under public/ to a static fallback figure
+  id?: string;
+}
+const { title, caption, breaks, fallback, id } = Astro.props;
+import { url } from '../../lib/url';
+---
+
+<figure class="my-8 rounded-md border border-grid bg-card overflow-hidden" id={id}>
+  <figcaption class="px-4 pt-3 pb-2 border-b border-grid">
+    <span class="font-semibold text-ink">{title}</span>
+    <span class="block text-sm text-ink-muted mt-0.5">{caption}</span>
+  </figcaption>
+  <div class="p-4">
+    <slot />
+    {fallback && (
+      <noscript>
+        <img src={url(fallback)} alt={`Static figure: ${title}`} class="max-w-full" />
+        <p class="text-sm text-ink-muted">
+          Interactive version requires JavaScript; this static figure shows a representative case.
+        </p>
+      </noscript>
+    )}
+  </div>
+  <div class="px-4 py-2.5 border-t border-grid bg-paper text-sm">
+    <span class="font-medium" style="color: var(--c-unstable)">What breaks this:</span>
+    <span class="text-ink-muted"> {breaks}</span>
+  </div>
+</figure>

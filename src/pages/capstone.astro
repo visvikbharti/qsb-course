@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+
+const tracks = [
+  {
+    name: 'Track A: Build',
+    text: 'Construct a minimal model of one process in your own system. State every assumption. Show what it predicts and identify the regime where it fails.',
+  },
+  {
+    name: 'Track B: Break',
+    text: 'Take a published quantitative claim in your field and stress-test it statistically. Reanalyse if the data are available.',
+  },
+  {
+    name: 'Track C: Benchmark',
+    text: 'Take a published machine-learning model relevant to your work and design an evaluation that would expose its weakness.',
+  },
+];
+---
+
+<BaseLayout title="Capstone" description="Three tracks: build a model, break a claim, or benchmark a model — using your own project.">
+  <div class="prose-course mt-8">
+    <h1 class="text-2xl font-semibold tracking-tight mb-4">Capstone</h1>
+    <p>
+      Pick one track, using data or literature from your own project. The
+      course is informal, so the incentive is peer visibility rather than
+      marks: presenting is the deliverable that matters. Presentations are 10
+      minutes each in session 12, and one question is asked of every
+      presentation — <strong>what would have told you this was wrong?</strong>
+    </p>
+  </div>
+
+  <div class="grid sm:grid-cols-3 gap-4 my-8">
+    {tracks.map((t) => (
+      <section class="rounded-md border border-grid bg-card p-5">
+        <h2 class="font-semibold mb-2">{t.name}</h2>
+        <p class="text-sm text-ink-muted">{t.text}</p>
+      </section>
+    ))}
+  </div>
+
+  <div class="prose-course">
+    <h2>Deliverable</h2>
+    <p>
+      Five pages plus a reproducible notebook plus a verification statement.
+      Discussed on assumptions stated, failure modes identified, and quality of
+      the verification. Not on code, not on how impressive the result is.
+    </p>
+  </div>
+</BaseLayout>

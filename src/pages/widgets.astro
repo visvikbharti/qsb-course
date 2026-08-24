@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { WIDGETS } from '../components/widgets/registry';
+import { url } from '../lib/url';
+
+// Built widgets: add an import of the widget's Widget.astro wrapper and a map
+// entry when a widget ships. Wrappers are Astro components, so dynamic
+// rendering below is allowed (the client directive lives inside the wrapper).
+import ExpressionKineticsWidget from '../components/widgets/expression-kinetics/Widget.astro';
+
+const wrappers: Record<string, any> = {
+  'expression-kinetics': ExpressionKineticsWidget,
+};
+
+const entries = [...WIDGETS].sort((a, b) => a.rank - b.rank);
+---
+
+<BaseLayout
+  title="Widgets"
+  description="Interactive tools that teach dynamics better than static figures can. All run client-side."
+>
+  <h1 class="text-2xl font-semibold tracking-tight mt-8 mb-1">Interactive widgets</h1>
+  <p class="text-ink-muted max-w-prose mb-8">
+    Each tool runs entirely in your browser, states what to notice, and carries
+    a note on what breaks it. Every widget's dynamics are tested against a
+    known analytical result before it ships — a widget that teaches the wrong
+    dynamics is worse than no widget.
+  </p>
+
+  {entries.map((w) => {
+    const Wrapper = wrappers[w.slug];
+    return (
+      <section class="mb-4">
+        {Wrapper ? (
+          <Wrapper />
+        ) : (
+          <div id={w.slug} class="my-8 rounded-md border border-dashed border-grid bg-card px-4 py-5">
+            <p class="font-semibold text-ink">{w.title}</p>
+            <p class="text-sm text-ink-muted mt-0.5">{w.caption}</p>
+            <p class="text-xs num text-ink-muted mt-2">in build</p>
+          </div>
+        )}
+        <p class="text-xs text-ink-muted px-1 -mt-2">
+          Used in {w.sessions.map((n, i) => (
+            <span>
+              {i > 0 && ', '}
+              <a href={url(`/sessions/${n}`)} class="text-accent underline underline-offset-2">
+                session {n}
+              </a>
+            </span>
+          ))} · verified against: {w.testedAgainst}
+        </p>
+      </section>
+    );
+  })}
+</BaseLayout>

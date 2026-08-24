@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="About" description="Who the course is for, what it assumes, and the AI policy.">
+  <div class="prose-course mt-8">
+    <h1 class="text-2xl font-semibold tracking-tight mb-4">About the course</h1>
+
+    <h2>Who it is for</h2>
+    <p>
+      PhD students at CSIR-IGIB from molecular and cell biology subfields —
+      protein biochemistry and structure, RNA biology, molecular genetics. You
+      are assumed to be a strong experimentalist. You are <em>not</em> assumed
+      to remember calculus: most participants took it 4–8 years ago and have
+      not used it since, and the course teaches by phase portrait and
+      simulation rather than by solving equations. Python exposure from none to
+      daily is fine; <a href={url('/resources')}>session 0</a> gets everyone to
+      a working environment before we start.
+    </p>
+
+    <h2>What it is</h2>
+    <p>
+      Training in formulating quantitative models and interrogating
+      quantitative claims. The skill being taught is judgment: what to model,
+      what the parameters mean, whether an output is nonsense. Each session
+      teaches one concept and then shows the identical formalism operating in
+      three different subfields — nobody should ever feel this is a course
+      about someone else's system.
+    </p>
+
+    <h2>What it is not</h2>
+    <p>
+      Not a coding course, not a math methods course, not a course about any
+      one lab's system. No analytical differential-equation solving, no
+      writing solvers from scratch, no session where one subfield has an
+      advantage.
+    </p>
+
+    <h2>Format</h2>
+    <p>
+      Twelve weekly sessions of 90 minutes, informal and ungraded. Every
+      session runs the same shape: a 15–20 minute
+      <a href={url('/stats')}>statistics checkpoint</a>, 25 minutes of concept,
+      25 minutes of the same math in three biologies, a 15-minute verification
+      exercise — an analysis that is wrong, presented as if it were right, for
+      you to catch — and a 5-minute assignment brief. The course ends with a
+      <a href={url('/capstone')}>capstone</a> presented to peers.
+    </p>
+
+    <h2 id="ai-policy">AI policy</h2>
+    <p><strong>AI use is expected, not banned.</strong> Use coding assistants
+      for implementation, plotting, and data wrangling. Prohibiting them would
+      train the wrong skill.</p>
+    <p><strong>Every submission carries a verification statement.</strong>
+      Three sentences: what did you check, how did you check it, and what
+      would have told you the answer was wrong. A submission without this is
+      incomplete regardless of correctness.</p>
+    <p><strong>Feedback targets formulation and verification, never
+      implementation.</strong> Nobody gets credit for clean code. Credit goes
+      to stating assumptions, choosing the right model, identifying where it
+      breaks, and catching errors.</p>
+    <p>
+      The reasoning, stated plainly: implementation is now cheap, so the value
+      has moved entirely to specification and to checking. That is what this
+      course attends to, because that is what is scarce.
+    </p>
+  </div>
+</BaseLayout>

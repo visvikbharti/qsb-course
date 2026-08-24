@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { url } from '../../lib/url';
+import { WIDGETS } from '../../components/widgets/registry';
+
+export async function getStaticPaths() {
+  const sessions = await getCollection('sessions');
+  return sessions
+    .filter((s) => s.data.number >= 1)
+    .map((s) => ({ params: { n: String(s.data.number) }, props: { entry: s } }));
+}
+
+const { entry } = Astro.props;
+const s = entry.data;
+const { Content } = await entry.render();
+
+const all = (await getCollection('sessions'))
+  .map((e) => e.data.number)
+  .filter((n) => n >= 1)
+  .sort((a, b) => a - b);
+const idx = all.indexOf(s.number);
+const prev = idx > 0 ? all[idx - 1] : null;
+const next = idx < all.length - 1 ? all[idx + 1] : null;
+
+const sessionWidgets = WIDGETS.filter((w) => s.widgets.includes(w.slug));
+const fmt = (d?: Date) =>
+  d
+    ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
+---
+
+<BaseLayout title={`Session ${s.number}: ${s.title}`} description={s.concept_summary}>
+  <nav class="mt-6 text-sm text-ink-muted flex justify-between no-print" aria-label="Session">
+    <span>
+      {prev !== null ? (
+        <a href={url(`/sessions/${prev}`)} class="hover:text-accent no-underline">← Session {prev}</a>
+      ) : (
+        <a href={url('/sessions')} class="hover:text-accent no-underline">← All sessions</a>
+      )}
+    </span>
+    {next !== null && (
+      <a href={url(`/sessions/${next}`)} class="hover:text-accent no-underline">Session {next} →</a>
+    )}
+  </nav>
+
+  <header class="mt-4 mb-8">
+    <p class="num text-sm text-ink-muted">
+      <span class="status-dot mr-1" data-status={s.status} title={`Status: ${s.status}`}></span>
+      Session {s.number} · {s.module}{fmt(s.date) && ` · ${fmt(s.date)}`}
+    </p>
+    <h1 class="text-3xl font-semibold tracking-tight mt-1">{s.title}</h1>
+    <p class="mt-3 text-ink-muted max-w-prose">{s.concept_summary}</p>
+  </header>
+
+  <div class="grid lg:grid-cols-[1fr_16rem] gap-10">
+    <article class="prose-course min-w-0">
+      <Content />
+    </article>
+
+    <aside class="order-first lg:order-none">
+      <div class="lg:sticky lg:top-6 grid gap-4 text-sm">
+        <section class="rounded-md border border-grid bg-card p-4">
+          <h2 class="font-semibold mb-1">Stats checkpoint</h2>
+          <p class="text-ink-muted">{s.stats_checkpoint}</p>
+          <a href={url('/stats') + `#s${s.number}`} class="text-accent underline underline-offset-2">
+            Read the checkpoint
+          </a>
+        </section>
+
+        <section class="rounded-md border border-grid bg-card p-4">
+          <h2 class="font-semibold mb-2">The same math, in</h2>
+          <ul class="grid gap-1.5">
+            {s.biologies.map((b) => (
+              <li>
+                <span class="font-medium">{b.field}.</span>
+                <span class="text-ink-muted"> {b.example}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {s.readings.length > 0 && (
+          <section class="rounded-md border border-grid bg-card p-4">
+            <h2 class="font-semibold mb-2">Reading</h2>
+            <ul class="grid gap-2">
+              {s.readings.map((r) => (
+                <li>
+                  {r.url ? (
+                    <a href={r.url} class="text-accent underline underline-offset-2">{r.title}</a>
+                  ) : (
+                    <span class="font-medium">{r.title}</span>
+                  )}
+                  <span class="block text-ink-muted">
+                    {r.authors} ({r.year}){r.journal && `, ${r.journal}`}
+                    {!r.required && ' · optional'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {sessionWidgets.length > 0 && (
+          <section class="rounded-md border border-grid bg-card p-4">
+            <h2 class="font-semibold mb-2">Widgets in this session</h2>
+            <ul class="grid gap-1">
+              {sessionWidgets.map((w) => (
+                <li>
+                  <a href={url('/widgets') + `#${w.slug}`} class="text-accent underline underline-offset-2">
+                    {w.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(s.notebook || s.problem_set) && (
+          <section class="rounded-md border border-grid bg-card p-4">
+            <h2 class="font-semibold mb-2">Materials</h2>
+            <ul class="grid gap-1">
+              {s.notebook && (
+                <li>
+                  <a href={url(s.notebook)} class="text-accent underline underline-offset-2" download>
+                    Notebook
+                  </a>
+                  <span class="text-ink-muted"> · </span>
+                  <a
+                    href={`https://colab.research.google.com/github/visvikbharti/qsb-course/blob/main/public${s.notebook}`}
+                    class="text-accent underline underline-offset-2"
+                  >
+                    open in Colab
+                  </a>
+                </li>
+              )}
+              {s.problem_set && (
+                <li>
+                  <a href={url(s.problem_set)} class="text-accent underline underline-offset-2">
+                    Problem set
+                  </a>
+                  {s.solutions_release && (
+                    <span class="block text-ink-muted">
+                      solutions {fmt(s.solutions_release)}
+                    </span>
+                  )}
+                </li>
+              )}
+            </ul>
+          </section>
+        )}
+
+        <section class="rounded-md border border-grid bg-card p-4">
+          <h2 class="font-semibold mb-1" style="color: var(--c-unstable)">Find the error</h2>
+          <p class="text-ink-muted">{s.verification_exercise}</p>
+        </section>
+
+        {s.assignment && (
+          <section class="rounded-md border border-grid bg-card p-4">
+            <h2 class="font-semibold mb-1">Assignment</h2>
+            <p class="text-ink-muted">{s.assignment}</p>
+            <p class="text-ink-muted mt-2 text-xs">
+              Every submission carries a three-sentence verification statement:
+              what you checked, how, and what would have told you it was wrong.
+            </p>
+          </section>
+        )}
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

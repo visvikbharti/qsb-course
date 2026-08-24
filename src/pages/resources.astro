@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../components/layout/BaseLayout.astro';
+
+const resources = (await getCollection('resources')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const rendered = await Promise.all(
+  resources.map(async (r) => ({ ...r.data, Content: (await r.render()).Content })),
+);
+---
+
+<BaseLayout
+  title="Resources"
+  description="Environment setup, refresher notes, the session-0 diagnostic, and the reading list."
+>
+  <h1 class="text-2xl font-semibold tracking-tight mt-8 mb-1">Resources</h1>
+  <p class="text-ink-muted max-w-prose mb-8">
+    Everything for session 0, circulated two weeks before session 1: get a
+    working Python environment, calibrate with the diagnostic, and skim two
+    short refresher notes written for people who have not used this material in
+    years.
+  </p>
+
+  <nav aria-label="Resources" class="mb-8 text-sm no-print">
+    <ol class="flex flex-wrap gap-x-4 gap-y-1">
+      {rendered.map((r) => (
+        <li>
+          <a href={`#r${r.order}`} class="text-accent underline underline-offset-2">{r.title}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  {rendered.map(({ Content, ...r }) => (
+    <section id={`r${r.order}`} class="mb-10 rounded-md border border-grid bg-card p-6">
+      <h2 class="text-xl font-semibold tracking-tight">{r.title}</h2>
+      <p class="text-ink-muted text-sm mt-1 mb-4">{r.summary}</p>
+      <div class="prose-course">
+        <Content />
+      </div>
+    </section>
+  ))}
+</BaseLayout>
