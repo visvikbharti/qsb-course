@@ -71,7 +71,7 @@ name for project-site URLs; all internal links go through `src/lib/url.ts`.
 
 ## Provenance
 
-Built from `systems-biology-course-plan-v2.md`. All citations verified
+Built from [`docs/systems-biology-course-plan-v2.md`](docs/systems-biology-course-plan-v2.md). All citations verified
 against Crossref/PubMed before publication. Session content incorporates
 corrections from a five-lens review of the plan (notably: p53 pulses taught
 under delayed negative feedback in session 3, not as a feed-forward loop).
